@@ -53,7 +53,7 @@ export function RecordForm({
         let v = values[f.key]
         const file = files[f.key]
         if (file) {
-          if (file.size > MAX_UPLOAD_BYTES) throw new Error('File is larger than 15 MB')
+          if (file.size > MAX_UPLOAD_BYTES) throw new Error('File is larger than 50 MB')
           v = await uploadToMedia(supabase, folder, file)
         }
         if (f.type === 'number') v = Number(v)
