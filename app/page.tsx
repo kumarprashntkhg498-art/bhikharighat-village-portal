@@ -36,6 +36,69 @@ export default async function Page() {
       <SiteHeader logoUrl={logoUrl} />
       <main>
         <Hero notices={data.notices} />
+
+        {/* eGramSwaraj Style Portal Intro & Admin Photo Section */}
+        <section className="border-b border-border bg-card py-10">
+          <div className="mx-auto max-w-6xl px-4">
+            <div className="flex flex-col items-center justify-between gap-8 rounded-xl border border-border bg-background p-6 shadow-sm md:flex-row md:items-start md:p-8">
+              
+              {/* Left Side: Portal ka Parichay */}
+              <div className="flex-1 space-y-4 text-foreground">
+                <div className="border-b border-border pb-3">
+                  <h2 className="font-heading text-2xl font-bold text-primary md:text-3xl">
+                    {initialLang === 'hi' ? 'अपना भिखारीघाट पोर्टल' : 'Apna Bhikharighat Portal'}
+                  </h2>
+                  <p className="mt-1 text-sm font-medium text-muted-foreground">
+                    {initialLang === 'hi'
+                      ? 'ग्राम विकास, पारदर्शिता एवं जन-सुविधा का डिजिटल मंच'
+                      : 'Digital Platform for Village Development, Transparency & Public Service'}
+                  </p>
+                </div>
+
+                <p className="text-base leading-relaxed text-foreground/90">
+                  {initialLang === 'hi' ? (
+                    <>
+                      <strong>अपना भिखारीघाट पोर्टल</strong> एक व्यापक डिजिटल पहल है जिसे हमारे गाँव के नागरिकों को सरकारी योजनाओं, शिक्षा सामग्री और स्थानीय समस्याओं के त्वरित समाधान से जोड़ने के लिए विकसित किया गया है। यह मंच गाँव के विकास कार्यों में पारदर्शिता, जवाबदेही और ग्रामीणों की सक्रिय भागीदारी सुनिश्चित करता है।
+                    </>
+                  ) : (
+                    <>
+                      <strong>Apna Bhikharighat Portal</strong> is a comprehensive digital initiative developed to connect our villagers with government schemes, educational resources, and quick resolution of local issues. This platform ensures transparency, accountability, and active citizen participation in village development.
+                    </>
+                  )}
+                </p>
+
+                <p className="text-base leading-relaxed text-foreground/90">
+                  {initialLang === 'hi'
+                    ? 'इस पोर्टल के माध्यम से ग्रामीण घर बैठे सड़क व नाली निर्माण की जानकारी, बच्चों की किताबें (PDF), टोल-फ्री हेल्पलाइन और गोपनीय शिकायत निवारण जैसी सुविधाओं का लाभ उठा सकते हैं।'
+                    : 'Through this portal, villagers can easily access road and drainage work updates, children’s books (PDF), toll-free helplines, and confidential grievance redressal from home.'}
+                </p>
+              </div>
+
+              {/* Right Side: eGramSwaraj Jaisa Photo Box */}
+              <div className="flex w-56 shrink-0 flex-col items-center">
+                <div className="h-56 w-52 overflow-hidden border border-border bg-white p-1.5 shadow-sm">
+                  <img
+                    src="/admin.jpg"
+                    alt="Prashant Kumar"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="mt-2.5 text-center">
+                  <p className="font-heading text-base font-bold text-primary">
+                    {initialLang === 'hi' ? 'प्रशांत कुमार' : 'Prashant Kumar'}
+                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {initialLang === 'hi'
+                      ? 'संस्थापक एवं संचालक, अपना भिखारीघाट पोर्टल'
+                      : 'Founder & Admin, Apna Bhikharighat Portal'}
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
         <ComplaintSection workDone={data.workDone} />
         <LibrarySection books={data.books} />
         <GallerySection photos={data.gallery} />
