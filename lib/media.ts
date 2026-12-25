@@ -10,7 +10,7 @@ const MIME_EXT: Record<string, string> = {
   'application/pdf': 'pdf',
 }
 
-export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/gif']
 
 export function isValidImage(file: File) {
