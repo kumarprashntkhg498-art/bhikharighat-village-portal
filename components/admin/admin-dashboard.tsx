@@ -30,48 +30,9 @@ export default async function Page() {
   const themeKey = typeof settings?.theme_color === 'string' ? settings.theme_color : 'green'
   const themeCss = THEME_STYLES[themeKey] ?? ''
 
-  // Filter out category 99 (Pratinidhi) from regular government schemes
-  const regularSchemes = data.schemes.filter((s: any) => Number(s.category) !== 99)
   // Filter out class 9 (Village PDFs) from Student E-Library
   const studentBooks = data.books.filter((b: any) => Number(b.class_num) !== 9)
   const villagePdfs = data.books.filter((b: any) => Number(b.class_num) === 9)
-
-  // Separate Mukhiya, Sarpanch & Pratinidhi (category === 99) — Completely separate from Team!
-  const adminLeaders = data.schemes
-    .filter((s: any) => Number(s.category) === 99)
-    .map((l: any) => ({
-      nameHi: String(l.name_hi ?? ''),
-      nameEn: String(l.name_en ?? ''),
-      postHi: String(l.desc_hi ?? ''),
-      postEn: String(l.desc_en ?? ''),
-      photo: String(l.apply_url || '/placeholder-user.jpg'),
-    }))
-
-  const defaultLeaders = [
-    {
-      nameHi: 'श्री बिहारी सदा',
-      nameEn: 'Shri Bihari Sada',
-      postHi: 'ग्राम मुखिया, ग्राम पंचायत भिखारीघाट',
-      postEn: 'Gram Mukhiya, GP Bhikharighat',
-      photo: '/placeholder-user.jpg',
-    },
-    {
-      nameHi: 'श्री आशुतोष कुमार',
-      nameEn: 'Shri Ashutosh Kumar',
-      postHi: 'ग्राम कचहरी सरपंच, भिखारीघाट',
-      postEn: 'Gram Sarpanch, Bhikharighat',
-      photo: '/placeholder-user.jpg',
-    },
-    {
-      nameHi: 'श्रीमती ललिता देवी',
-      nameEn: 'Smt. Lalita Devi',
-      postHi: 'पंचायत समिति सदस्य, भिखारीघाट',
-      postEn: 'Panchayat Samiti Member, Bhikharighat',
-      photo: '/placeholder-user.jpg',
-    },
-  ]
-
-  const bottomLeaders = adminLeaders.length > 0 ? adminLeaders : defaultLeaders
 
   const workCategories = [
     { nameHi: 'अमृत सरोवर', nameEn: 'Amrit Sarovar', count: 1 },
@@ -338,7 +299,6 @@ export default async function Page() {
                 </span>
               </summary>
               <div className="space-y-6 border-t border-border p-4">
-                {/* Uploaded PDF Reports (from Settings -> Village Profile PDFs) */}
                 {villagePdfs.length > 0 && (
                   <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
                     <h4 className="mb-2.5 text-sm font-bold text-primary">
@@ -364,7 +324,6 @@ export default async function Page() {
                   </div>
                 )}
 
-                {/* Work Photo Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
                   {combinedWorkPhotos.map((slot) => (
                     <div key={slot.id} className="overflow-hidden rounded-lg border border-border bg-background">
@@ -548,64 +507,10 @@ export default async function Page() {
         <ComplaintSection workDone={data.workDone} />
         <LibrarySection books={studentBooks} />
         <GallerySection photos={data.gallery} />
-        <SchemesSection schemes={regularSchemes} settings={data.settings} />
+        <SchemesSection schemes={data.schemes} settings={data.settings} />
         <VillageStatusSection items={data.status} />
         <HelplineSection />
-        {/* Team AgriWithPrashant — Bilkul Alag */}
         <TeamSection settings={data.settings} team={data.team} />
-
-        {/* Sabse Niche: Mukhiya, Sarpanch & Panchayat Pratinidhi (Team se Bilkul Alag) */}
-        <section id="panchayat-leaders" className="border-t border-border bg-white py-12">
-          <div className="mx-auto max-w-6xl px-4">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                  {initialLang === 'hi' ? 'ग्राम पंचायत भिखारीघाट' : 'Gram Panchayat Bhikharighat'}
-                </span>
-                <h2 className="mt-2 font-heading text-2xl font-bold text-foreground md:text-3xl">
-                  {initialLang === 'hi' ? 'मुखिया, सरपंच एवं पंचायत प्रतिनिधि' : 'Mukhiya, Sarpanch & Panchayat Pratinidhi'}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {initialLang === 'hi'
-                    ? 'ग्राम पंचायत के निर्वाचित जनप्रतिनिधि (Settings & Village Profile से संपादित करें)'
-                    : 'Elected Panchayat Representatives (Manage in Admin -> Settings & Village Profile)'}
-                </p>
-              </div>
-              <a
-                href="/admin"
-                className="inline-flex w-fit items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/20 sm:text-sm"
-              >
-                <Upload className="size-4" />
-                <span>{initialLang === 'hi' ? 'Admin Settings से बदलें' : 'Edit in Admin Settings'}</span>
-              </a>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
-              {bottomLeaders.map((leader, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col items-center rounded-xl border border-gray-200 bg-white p-4 text-center shadow-xs"
-                >
-                  <div className="h-52 w-44 overflow-hidden border border-gray-300 bg-white p-1">
-                    <img
-                      src={leader.photo}
-                      alt={initialLang === 'hi' ? leader.nameHi : leader.nameEn}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                  <div className="mt-2.5">
-                    <p className="text-base font-bold text-[#0b3d91]">
-                      {initialLang === 'hi' ? leader.nameHi : leader.nameEn}
-                    </p>
-                    <p className="mt-0.5 text-xs font-medium text-gray-700">
-                      {initialLang === 'hi' ? leader.postHi : leader.postEn}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* Real Bhikharighat Google Map Section */}
         <section id="map" className="border-t border-border bg-secondary/30 py-12">
@@ -625,4 +530,29 @@ export default async function Page() {
                     : 'Village Bhikharighat, Post Budhwa, PS Alauli, Dist. Khagaria, Bihar - 848203'}
                 </p>
               </div>
-              
+              <a
+                href="https://google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+              >
+                <span>{initialLang === 'hi' ? 'Google Maps में रास्ता देखें' : 'Open in Google Maps'}</span>
+                <ExternalLink className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <iframe
+                title="Bhikharighat Village Map"
+                src="https://google.com"
+                className="h-[360px] w-full border-0 md:h-[420px]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </LangProvider>
+  )
+}
