@@ -24,7 +24,7 @@ const TABS = [
   { id: 'schemes', label: 'Schemes' },
   { id: 'status', label: 'Village Status' },
   { id: 'team', label: 'Team' },
-  { id: 'settings', label: 'Settings' },
+  { id: 'settings', label: 'Settings & Village Profile' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -72,7 +72,75 @@ export function AdminDashboard({ email }: { email: string }) {
       <main className="mx-auto max-w-6xl px-4 py-6">
         {tab === 'complaints' && <ComplaintsPanel />}
         {tab === 'gallery' && <GalleryPanel />}
-        {tab === 'settings' && <SettingsPanel />}
+
+        {/* Sabhi Edit & Upload Options Ek Hi Jagah: Settings Tab Ke Andar */}
+        {tab === 'settings' && (
+          <div className="space-y-10">
+            {/* 1. Founder / Portal Settings */}
+            <SettingsPanel />
+
+            {/* 2. Mukhiya, Sarpanch & Panchayat Leaders (Photo + Name Upload & Edit) */}
+            <div className="border-t border-border pt-8">
+              <CrudSection
+                table="team_members"
+                title="Mukhiya, Sarpanch & Panchayat Leaders (Bottom Photo & Name)"
+                folder="team"
+                order={[{ column: 'sort' }]}
+                defaults={{ sort: 10 }}
+                summary={(r) => ({ primary: String(r.name_en), secondary: `${r.role_en}` })}
+                fields={[
+                  { key: 'photo_url', label: 'Leader Photo', type: 'image', wide: true },
+                  { key: 'name_hi', label: 'Name (Hindi - जैसे: श्री बिहारी सदा)', type: 'text', required: true },
+                  { key: 'name_en', label: 'Name (English - e.g. Shri Bihari Sada)', type: 'text', required: true },
+                  { key: 'role_hi', label: 'Post / Role (Hindi - जैसे: ग्राम मुखिया)', type: 'text', required: true },
+                  { key: 'role_en', label: 'Post / Role (English - e.g. Gram Mukhiya)', type: 'text', required: true },
+                  { key: 'phone', label: 'Phone (Optional)', type: 'text' },
+                  { key: 'sort', label: 'Sort order (1, 2, 3...)', type: 'number' },
+                ]}
+              />
+            </div>
+
+            {/* 3. Village Profile Works & Photos Upload */}
+            <div className="border-t border-border pt-8">
+              <CrudSection
+                table="work_done"
+                title="Village Profile Works & Photos Upload (eGramSwaraj Photos)"
+                folder="work"
+                order={[{ column: 'created_at', ascending: false }]}
+                defaults={{}}
+                summary={(r) => ({ primary: String(r.title_en), secondary: String(r.title_hi) })}
+                fields={[
+                  { key: 'title_hi', label: 'Work Title & Year (Hindi - जैसे: 2025-26: पीसीसी सड़क निर्माण)', type: 'text', required: true },
+                  { key: 'title_en', label: 'Work Title & Cost (English - e.g. 2025-26: PCC Road - ₹ 9,60,400)', type: 'text', required: true },
+                  { key: 'before_url', label: 'Before Photo (Optional)', type: 'image' },
+                  { key: 'after_url', label: 'Work / Geo-Tag Photo', type: 'image' },
+                ]}
+              />
+            </div>
+
+            {/* 4. Village Profile PDF Reports Upload (eGramSwaraj / Panchayat PDFs) */}
+            <div className="border-t border-border pt-8">
+              <CrudSection
+                table="books"
+                title="Village Profile PDF Documents Upload (2014–2026 Reports)"
+                folder="books"
+                order={[{ column: 'sort' }]}
+                defaults={{ class_num: 9, kind: 'book', subject_hi: 'पंचायत रिपोर्ट', subject_en: 'Panchayat Report', sort: 1 }}
+                summary={(r) => ({
+                  primary: `${r.title_en} (${r.title_hi})`,
+                  secondary: `PDF: ${r.url}`,
+                })}
+                fields={[
+                  { key: 'title_hi', label: 'PDF Title (Hindi - जैसे: 2025-26 विकास कार्य रिपोर्ट)', type: 'text', required: true },
+                  { key: 'title_en', label: 'PDF Title (English - e.g. 2025-26 Works Report)', type: 'text', required: true },
+                  { key: 'url', label: 'Upload Panchayat PDF or Paste Link', type: 'pdf', required: true, wide: true },
+                  { key: 'sort', label: 'Sort order', type: 'number' },
+                ]}
+              />
+            </div>
+          </div>
+        )}
+
         {tab === 'work' && (
           <CrudSection
             table="work_done"
