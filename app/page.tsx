@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { MapPin, ExternalLink, Upload } from 'lucide-react'
+import { MapPin, ExternalLink, Upload, FileText } from 'lucide-react'
 import { LangProvider } from '@/components/lang-provider'
 import { SiteHeader } from '@/components/portal/site-header'
 import { Hero } from '@/components/portal/hero'
@@ -30,6 +30,10 @@ export default async function Page() {
   const themeKey = typeof settings?.theme_color === 'string' ? settings.theme_color : 'green'
   const themeCss = THEME_STYLES[themeKey] ?? ''
 
+  // TypeScript-safe filtering (No 'any' type)
+  const studentBooks = data.books.filter((b) => Number(b.class_num) !== 9)
+  const villagePdfs = data.books.filter((b) => Number(b.class_num) === 9)
+
   const workCategories = [
     { nameHi: 'अमृत सरोवर', nameEn: 'Amrit Sarovar', count: 1 },
     { nameHi: 'संपर्क पथ (Approach Road)', nameEn: 'Approach Road', count: 1 },
@@ -57,16 +61,16 @@ export default async function Page() {
     { sno: 5, nameHi: 'सोलर स्ट्रीट लाइट स्थापना', nameEn: 'Solar Street Lighting Installation', year: '2025-2026', statusHi: 'पूर्ण', statusEn: 'Completion of work', scheme: 'XV Finance Commission', cost: '₹ 80,000' },
   ]
 
-  // Admin Panel (Work Done) se aane wali photos + Default slots
-  const adminWorkPhotos = (data.workDone as Array<Record<string, unknown>>)
-    .filter((w) => w.photo_url || w.after_photo_url || w.image_url)
+  // Admin Panel (Work Done) se upload hui photos
+  const adminWorkPhotos = (data.workDone as unknown as Array<Record<string, unknown>>)
+    .filter((w) => w.after_url || w.before_url)
     .map((w, index) => ({
       id: `admin-${index + 1}`,
-      photo: String(w.after_photo_url ?? w.photo_url ?? w.image_url ?? '/placeholder.jpg'),
-      year: String(w.year ?? '2025-2026'),
-      cost: String(w.cost ?? w.amount ?? 'Admin Uploaded'),
-      titleHi: String(w.title_hi ?? w.title ?? 'विकास कार्य'),
-      titleEn: String(w.title_en ?? w.title ?? 'Development Work'),
+      photo: String(w.after_url || w.before_url || '/placeholder.jpg'),
+      year: 'Admin Uploaded',
+      cost: 'Verified',
+      titleHi: String(w.title_hi ?? 'विकास कार्य'),
+      titleEn: String(w.title_en ?? 'Development Work'),
     }))
 
   const defaultWorkPhotoSlots = [
@@ -132,41 +136,6 @@ export default async function Page() {
     { sno: 15, postHi: 'वार्ड सदस्य — वार्ड नं. 12', postEn: 'Ward Member — Ward No 12', nameHi: 'कारी देवी', nameEn: 'KARI DEVI', qual: 'Below Primary' },
   ]
 
-  // Sabse Niche: Mukhiya, Sarpanch & Panchayat Samiti (Connected to Admin Panel Team Members)
-  const adminTeamList = (data.team as Array<Record<string, unknown>>).map((m) => ({
-    nameHi: String(m.name_hi ?? m.name ?? ''),
-    nameEn: String(m.name_en ?? m.name ?? ''),
-    postHi: String(m.role_hi ?? m.post_hi ?? m.role ?? ''),
-    postEn: String(m.role_en ?? m.post_en ?? m.role ?? ''),
-    photo: String(m.photo_url ?? m.image_url ?? m.photo ?? '/placeholder-user.jpg'),
-  }))
-
-  const defaultLeaders = [
-    {
-      nameHi: 'श्री बिहारी सदा',
-      nameEn: 'Shri Bihari Sada',
-      postHi: 'ग्राम मुखिया, ग्राम पंचायत भिखारीघाट',
-      postEn: 'Gram Mukhiya, GP Bhikharighat',
-      photo: '/placeholder-user.jpg',
-    },
-    {
-      nameHi: 'श्री आशुतोष कुमार',
-      nameEn: 'Shri Ashutosh Kumar',
-      postHi: 'ग्राम कचहरी सरपंच, भिखारीघाट',
-      postEn: 'Gram Sarpanch, Bhikharighat',
-      photo: '/placeholder-user.jpg',
-    },
-    {
-      nameHi: 'श्रीमती ललिता देवी',
-      nameEn: 'Smt. Lalita Devi',
-      postHi: 'पंचायत समिति सदस्य, भिखारीघाट',
-      postEn: 'Panchayat Samiti Member, Bhikharighat',
-      photo: '/placeholder-user.jpg',
-    },
-  ]
-
-  const bottomLeaders = adminTeamList.length > 0 ? adminTeamList : defaultLeaders
-
   return (
     <LangProvider initialLang={initialLang}>
       {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
@@ -206,19 +175,19 @@ export default async function Page() {
               <div className="flex w-52 shrink-0 flex-col items-center">
                 <div className="h-56 w-48 overflow-hidden border border-gray-300 bg-white p-1 shadow-xs">
                   <img
-                    src="/admin.jpg"
+                    src={typeof settings?.admin_photo_url === 'string' && settings.admin_photo_url ? settings.admin_photo_url : '/admin.jpg'}
                     alt="Prashant Kumar"
                     className="h-full w-full object-cover object-top"
                   />
                 </div>
                 <div className="mt-2.5 text-center">
                   <p className="text-base font-bold text-[#0b3d91]">
-                    {initialLang === 'hi' ? 'प्रशांत कुमार' : 'Prashant Kumar'}
+                    {initialLang === 'hi' ? (settings?.admin_name_hi as string || 'प्रशांत कुमार') : (settings?.admin_name_en as string || 'Prashant Kumar')}
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-gray-700">
                     {initialLang === 'hi'
-                      ? 'संस्थापक एवं संचालक, अपना भिखारीघाट'
-                      : 'Founder & Admin, Apna Bhikharighat'}
+                      ? (settings?.admin_role_hi as string || 'संस्थापक एवं संचालक, अपना भिखारीघाट')
+                      : (settings?.admin_role_en as string || 'Founder & Admin, Apna Bhikharighat')}
                   </p>
                 </div>
               </div>
@@ -226,7 +195,7 @@ export default async function Page() {
           </div>
         </section>
 
-        {/* Meri Panchayat Section — Click-to-Expand Accordions (Page Chota Rahega!) */}
+        {/* Meri Panchayat Section — Click-to-Expand Accordions */}
         <section id="village-profile" className="border-b border-border bg-secondary/20 py-10">
           <div className="mx-auto max-w-6xl space-y-4 px-4">
             
@@ -253,7 +222,7 @@ export default async function Page() {
                   className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 shadow-sm transition-opacity hover:opacity-90 sm:text-sm"
                 >
                   <Upload className="size-4" />
-                  <span>{initialLang === 'hi' ? 'Admin से Photo/Work जोड़ें' : 'Edit / Upload via Admin'}</span>
+                  <span>{initialLang === 'hi' ? 'Admin से Photo/PDF जोड़ें' : 'Edit / Upload in Admin'}</span>
                 </a>
                 <a
                   href="https://meripanchayat.gov.in"
@@ -321,25 +290,40 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 3: Work Photos (Connected to Admin Work Done + Slots) */}
+            {/* Option 3: Work Photos & Uploaded PDF Reports */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
-                <span>3. {initialLang === 'hi' ? 'विकास कार्यों की तस्वीरें (Work Photo Gallery)' : 'Development Work Photos'}</span>
+                <span>3. {initialLang === 'hi' ? 'विकास कार्यों की तस्वीरें एवं PDF रिपोर्ट (Photos & PDFs)' : 'Development Work Photos & PDFs'}</span>
                 <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                   {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
                 </span>
               </summary>
-              <div className="border-t border-border p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground">
-                    {initialLang === 'hi'
-                      ? 'Admin Panel (/admin) में Work Done के अंदर फोटो अपलोड करने पर यहाँ अपने आप दिखेगी।'
-                      : 'Photos uploaded in Admin Panel (/admin) under Work Done automatically appear here.'}
-                  </p>
-                  <a href="/admin" className="text-xs font-bold text-primary hover:underline">
-                    {initialLang === 'hi' ? '+ नई फोटो अपलोड करें' : '+ Upload Photo'}
-                  </a>
-                </div>
+              <div className="space-y-6 border-t border-border p-4">
+                {villagePdfs.length > 0 && (
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                    <h4 className="mb-2.5 text-sm font-bold text-primary">
+                      {initialLang === 'hi' ? 'अपलोड की गई पंचायत PDF रिपोर्ट्स (Download PDF)' : 'Uploaded Panchayat PDF Reports'}
+                    </h4>
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      {villagePdfs.map((pdf) => (
+                        <a
+                          key={pdf.id}
+                          href={pdf.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between rounded-lg border border-border bg-white p-3 text-xs font-bold text-foreground shadow-2xs hover:border-primary"
+                        >
+                          <span className="flex items-center gap-2 truncate">
+                            <FileText className="size-4 shrink-0 text-red-600" />
+                            <span className="truncate">{initialLang === 'hi' ? pdf.title_hi : pdf.title_en}</span>
+                          </span>
+                          <span className="ml-2 shrink-0 text-primary">PDF ↗</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
                   {combinedWorkPhotos.map((slot) => (
                     <div key={slot.id} className="overflow-hidden rounded-lg border border-border bg-background">
@@ -521,65 +505,12 @@ export default async function Page() {
         </section>
 
         <ComplaintSection workDone={data.workDone} />
-        <LibrarySection books={data.books} />
+        <LibrarySection books={studentBooks} />
         <GallerySection photos={data.gallery} />
         <SchemesSection schemes={data.schemes} settings={data.settings} />
         <VillageStatusSection items={data.status} />
         <HelplineSection />
         <TeamSection settings={data.settings} team={data.team} />
-
-        {/* Sabse Niche: Mukhiya, Sarpanch & Panchayat Representatives (Connected to Admin Team Members) */}
-        <section id="panchayat-leaders" className="border-t border-border bg-white py-12">
-          <div className="mx-auto max-w-6xl px-4">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                  {initialLang === 'hi' ? 'ग्राम पंचायत भिखारीघाट' : 'Gram Panchayat Bhikharighat'}
-                </span>
-                <h2 className="mt-2 font-heading text-2xl font-bold text-foreground md:text-3xl">
-                  {initialLang === 'hi' ? 'मुखिया, सरपंच एवं प्रमुख पंचायत प्रतिनिधि' : 'Mukhiya, Sarpanch & Panchayat Representatives'}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {initialLang === 'hi'
-                    ? 'Admin Panel (/admin) के Team Members से इनका नाम और फोटो कभी भी बदला या जोड़ा जा सकता है'
-                    : 'Manage names and photos anytime from Admin Panel (/admin) under Team Members'}
-                </p>
-              </div>
-              <a
-                href="/admin"
-                className="inline-flex w-fit items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/20 sm:text-sm"
-              >
-                <Upload className="size-4" />
-                <span>{initialLang === 'hi' ? 'Admin से फोटो / नाम बदलें' : 'Update Photo/Name in Admin'}</span>
-              </a>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
-              {bottomLeaders.map((leader, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col items-center rounded-xl border border-gray-200 bg-white p-4 text-center shadow-xs"
-                >
-                  <div className="h-52 w-44 overflow-hidden border border-gray-300 bg-white p-1">
-                    <img
-                      src={leader.photo}
-                      alt={initialLang === 'hi' ? leader.nameHi : leader.nameEn}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                  <div className="mt-2.5">
-                    <p className="text-base font-bold text-[#0b3d91]">
-                      {initialLang === 'hi' ? leader.nameHi : leader.nameEn}
-                    </p>
-                    <p className="mt-0.5 text-xs font-medium text-gray-700">
-                      {initialLang === 'hi' ? leader.postHi : leader.postEn}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* Real Bhikharighat Google Map Section */}
         <section id="map" className="border-t border-border bg-secondary/30 py-12">
