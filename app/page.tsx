@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { MapPin, ExternalLink } from 'lucide-react'
+import { MapPin, ExternalLink, Upload } from 'lucide-react'
 import { LangProvider } from '@/components/lang-provider'
 import { SiteHeader } from '@/components/portal/site-header'
 import { Hero } from '@/components/portal/hero'
@@ -57,16 +57,30 @@ export default async function Page() {
     { sno: 5, nameHi: 'सोलर स्ट्रीट लाइट स्थापना', nameEn: 'Solar Street Lighting Installation', year: '2025-2026', statusHi: 'पूर्ण', statusEn: 'Completion of work', scheme: 'XV Finance Commission', cost: '₹ 80,000' },
   ]
 
-  const workPhotoSlots = [
-    { id: 1, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 9,60,400', titleHi: 'सड़क निर्माण कार्य', titleEn: 'Construction Of Roads' },
-    { id: 2, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 5,94,300', titleHi: 'ड्रेनेज चैनल निर्माण', titleEn: 'Drainage Channel' },
-    { id: 3, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 14,85,000', titleHi: 'अमृत सरोवर / तालाब निर्माण', titleEn: 'Amrit Sarovar / Pond' },
-    { id: 4, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 10,59,100', titleHi: 'पीसीसी सड़क निर्माण (Road CC)', titleEn: 'Road CC Construction' },
-    { id: 5, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 80,000', titleHi: 'सोलर स्ट्रीट लाइट स्थापना', titleEn: 'Solar Street Lights' },
-    { id: 6, photo: '/placeholder.jpg', year: 'GPDP / Ward 07', cost: '₹ 4,28,644', titleHi: 'उच्च विद्यालय में खुला जिम (Open Gym)', titleEn: 'Open Gym High School' },
-    { id: 7, photo: '/placeholder.jpg', year: 'Code: 53672352', cost: '₹ 5,15,100', titleHi: 'नाला एवं पेवर ब्लॉक कार्य', titleEn: 'Nala & Paver Block' },
-    { id: 8, photo: '/placeholder.jpg', year: '2022-2023', cost: 'XV Finance', titleHi: 'छठ घाट हेतु सीढ़ी निर्माण', titleEn: 'Chhat Ghat Stairs' },
+  // Admin Panel (Work Done) se aane wali photos + Default slots
+  const adminWorkPhotos = (data.workDone as Array<Record<string, unknown>>)
+    .filter((w) => w.photo_url || w.after_photo_url || w.image_url)
+    .map((w, index) => ({
+      id: `admin-${index + 1}`,
+      photo: String(w.after_photo_url ?? w.photo_url ?? w.image_url ?? '/placeholder.jpg'),
+      year: String(w.year ?? '2025-2026'),
+      cost: String(w.cost ?? w.amount ?? 'Admin Uploaded'),
+      titleHi: String(w.title_hi ?? w.title ?? 'विकास कार्य'),
+      titleEn: String(w.title_en ?? w.title ?? 'Development Work'),
+    }))
+
+  const defaultWorkPhotoSlots = [
+    { id: '1', photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 9,60,400', titleHi: 'सड़क निर्माण कार्य', titleEn: 'Construction Of Roads' },
+    { id: '2', photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 5,94,300', titleHi: 'ड्रेनेज चैनल निर्माण', titleEn: 'Drainage Channel' },
+    { id: '3', photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 14,85,000', titleHi: 'अमृत सरोवर / तालाब निर्माण', titleEn: 'Amrit Sarovar / Pond' },
+    { id: '4', photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 10,59,100', titleHi: 'पीसीसी सड़क निर्माण (Road CC)', titleEn: 'Road CC Construction' },
+    { id: '5', photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 80,000', titleHi: 'सोलर स्ट्रीट लाइट स्थापना', titleEn: 'Solar Street Lights' },
+    { id: '6', photo: '/placeholder.jpg', year: 'GPDP / Ward 07', cost: '₹ 4,28,644', titleHi: 'उच्च विद्यालय में खुला जिम (Open Gym)', titleEn: 'Open Gym High School' },
+    { id: '7', photo: '/placeholder.jpg', year: 'Code: 53672352', cost: '₹ 5,15,100', titleHi: 'नाला एवं पेवर ब्लॉक कार्य', titleEn: 'Nala & Paver Block' },
+    { id: '8', photo: '/placeholder.jpg', year: '2022-2023', cost: 'XV Finance', titleHi: 'छठ घाट हेतु सीढ़ी निर्माण', titleEn: 'Chhat Ghat Stairs' },
   ]
+
+  const combinedWorkPhotos = [...adminWorkPhotos, ...defaultWorkPhotoSlots]
 
   const heldUpWorks = [
     { sno: 1, nameHi: 'समूह परिवारों के लिए कार्य (For Group Of Households)', nameEn: 'For Group Of Households', year: '2022-2023', registeredOn: '2022-03-23', scheme: 'XV Finance Commission' },
@@ -117,6 +131,41 @@ export default async function Page() {
     { sno: 14, postHi: 'वार्ड सदस्य — वार्ड नं. 11', postEn: 'Ward Member — Ward No 11', nameHi: 'चुनीलाल पासवान', nameEn: 'CHUNILAL PASWAN', qual: 'Below Primary' },
     { sno: 15, postHi: 'वार्ड सदस्य — वार्ड नं. 12', postEn: 'Ward Member — Ward No 12', nameHi: 'कारी देवी', nameEn: 'KARI DEVI', qual: 'Below Primary' },
   ]
+
+  // Sabse Niche: Mukhiya, Sarpanch & Panchayat Samiti (Connected to Admin Panel Team Members)
+  const adminTeamList = (data.team as Array<Record<string, unknown>>).map((m) => ({
+    nameHi: String(m.name_hi ?? m.name ?? ''),
+    nameEn: String(m.name_en ?? m.name ?? ''),
+    postHi: String(m.role_hi ?? m.post_hi ?? m.role ?? ''),
+    postEn: String(m.role_en ?? m.post_en ?? m.role ?? ''),
+    photo: String(m.photo_url ?? m.image_url ?? m.photo ?? '/placeholder-user.jpg'),
+  }))
+
+  const defaultLeaders = [
+    {
+      nameHi: 'श्री बिहारी सदा',
+      nameEn: 'Shri Bihari Sada',
+      postHi: 'ग्राम मुखिया, ग्राम पंचायत भिखारीघाट',
+      postEn: 'Gram Mukhiya, GP Bhikharighat',
+      photo: '/placeholder-user.jpg',
+    },
+    {
+      nameHi: 'श्री आशुतोष कुमार',
+      nameEn: 'Shri Ashutosh Kumar',
+      postHi: 'ग्राम कचहरी सरपंच, भिखारीघाट',
+      postEn: 'Gram Sarpanch, Bhikharighat',
+      photo: '/placeholder-user.jpg',
+    },
+    {
+      nameHi: 'श्रीमती ललिता देवी',
+      nameEn: 'Smt. Lalita Devi',
+      postHi: 'पंचायत समिति सदस्य, भिखारीघाट',
+      postEn: 'Panchayat Samiti Member, Bhikharighat',
+      photo: '/placeholder-user.jpg',
+    },
+  ]
+
+  const bottomLeaders = adminTeamList.length > 0 ? adminTeamList : defaultLeaders
 
   return (
     <LangProvider initialLang={initialLang}>
@@ -198,15 +247,24 @@ export default async function Page() {
                     : 'Click on any option below to view its details'}
                 </p>
               </div>
-              <a
-                href="https://meripanchayat.gov.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-bold text-[#003366] shadow-sm transition-opacity hover:opacity-90 sm:text-sm"
-              >
-                <span>{initialLang === 'hi' ? 'Meri Panchayat पोर्टल' : 'Meri Panchayat Portal'}</span>
-                <ExternalLink className="size-4" />
-              </a>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="/admin"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 shadow-sm transition-opacity hover:opacity-90 sm:text-sm"
+                >
+                  <Upload className="size-4" />
+                  <span>{initialLang === 'hi' ? 'Admin से Photo/Work जोड़ें' : 'Edit / Upload via Admin'}</span>
+                </a>
+                <a
+                  href="https://meripanchayat.gov.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#003366] shadow-sm transition-opacity hover:opacity-90 sm:text-sm"
+                >
+                  <span>{initialLang === 'hi' ? 'Meri Panchayat' : 'Meri Panchayat'}</span>
+                  <ExternalLink className="size-4" />
+                </a>
+              </div>
             </div>
 
             {/* Option 1: Work Dashboard */}
@@ -263,23 +321,30 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 3: Work Photos (8 Slots) */}
+            {/* Option 3: Work Photos (Connected to Admin Work Done + Slots) */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
-                <span>3. {initialLang === 'hi' ? 'विकास कार्यों की तस्वीरें (Work Photo Gallery — 8 Slots)' : 'Development Work Photos (8 Slots)'}</span>
+                <span>3. {initialLang === 'hi' ? 'विकास कार्यों की तस्वीरें (Work Photo Gallery)' : 'Development Work Photos'}</span>
                 <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                   {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
                 </span>
               </summary>
               <div className="border-t border-border p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    {initialLang === 'hi'
+                      ? 'Admin Panel (/admin) में Work Done के अंदर फोटो अपलोड करने पर यहाँ अपने आप दिखेगी।'
+                      : 'Photos uploaded in Admin Panel (/admin) under Work Done automatically appear here.'}
+                  </p>
+                  <a href="/admin" className="text-xs font-bold text-primary hover:underline">
+                    {initialLang === 'hi' ? '+ नई फोटो अपलोड करें' : '+ Upload Photo'}
+                  </a>
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-                  {workPhotoSlots.map((slot) => (
+                  {combinedWorkPhotos.map((slot) => (
                     <div key={slot.id} className="overflow-hidden rounded-lg border border-border bg-background">
                       <div className="relative aspect-video w-full bg-muted">
                         <img src={slot.photo} alt={slot.titleEn} className="h-full w-full object-cover" />
-                        <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">
-                          Slot #{slot.id}
-                        </span>
                       </div>
                       <div className="p-3">
                         <div className="flex justify-between text-[11px] font-semibold text-primary">
@@ -462,6 +527,59 @@ export default async function Page() {
         <VillageStatusSection items={data.status} />
         <HelplineSection />
         <TeamSection settings={data.settings} team={data.team} />
+
+        {/* Sabse Niche: Mukhiya, Sarpanch & Panchayat Representatives (Connected to Admin Team Members) */}
+        <section id="panchayat-leaders" className="border-t border-border bg-white py-12">
+          <div className="mx-auto max-w-6xl px-4">
+            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'ग्राम पंचायत भिखारीघाट' : 'Gram Panchayat Bhikharighat'}
+                </span>
+                <h2 className="mt-2 font-heading text-2xl font-bold text-foreground md:text-3xl">
+                  {initialLang === 'hi' ? 'मुखिया, सरपंच एवं प्रमुख पंचायत प्रतिनिधि' : 'Mukhiya, Sarpanch & Panchayat Representatives'}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {initialLang === 'hi'
+                    ? 'Admin Panel (/admin) के Team Members से इनका नाम और फोटो कभी भी बदला या जोड़ा जा सकता है'
+                    : 'Manage names and photos anytime from Admin Panel (/admin) under Team Members'}
+                </p>
+              </div>
+              <a
+                href="/admin"
+                className="inline-flex w-fit items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/20 sm:text-sm"
+              >
+                <Upload className="size-4" />
+                <span>{initialLang === 'hi' ? 'Admin से फोटो / नाम बदलें' : 'Update Photo/Name in Admin'}</span>
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+              {bottomLeaders.map((leader, idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-col items-center rounded-xl border border-gray-200 bg-white p-4 text-center shadow-xs"
+                >
+                  <div className="h-52 w-44 overflow-hidden border border-gray-300 bg-white p-1">
+                    <img
+                      src={leader.photo}
+                      alt={initialLang === 'hi' ? leader.nameHi : leader.nameEn}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="mt-2.5">
+                    <p className="text-base font-bold text-[#0b3d91]">
+                      {initialLang === 'hi' ? leader.nameHi : leader.nameEn}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium text-gray-700">
+                      {initialLang === 'hi' ? leader.postHi : leader.postEn}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* Real Bhikharighat Google Map Section */}
         <section id="map" className="border-t border-border bg-secondary/30 py-12">
