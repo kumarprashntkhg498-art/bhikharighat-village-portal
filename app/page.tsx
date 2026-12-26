@@ -3,7 +3,6 @@ import { MapPin, ExternalLink } from 'lucide-react'
 import { LangProvider } from '@/components/lang-provider'
 import { SiteHeader } from '@/components/portal/site-header'
 import { Hero } from '@/components/portal/hero'
-import { VillageProfileTabs } from '@/components/portal/village-profile-tabs'
 import { ComplaintSection } from '@/components/portal/complaint-section'
 import { LibrarySection } from '@/components/portal/library-section'
 import { GallerySection } from '@/components/portal/gallery-section'
@@ -31,6 +30,94 @@ export default async function Page() {
   const themeKey = typeof settings?.theme_color === 'string' ? settings.theme_color : 'green'
   const themeCss = THEME_STYLES[themeKey] ?? ''
 
+  const workCategories = [
+    { nameHi: 'अमृत सरोवर', nameEn: 'Amrit Sarovar', count: 1 },
+    { nameHi: 'संपर्क पथ (Approach Road)', nameEn: 'Approach Road', count: 1 },
+    { nameHi: 'चारदीवारी (Boundary Wall)', nameEn: 'Boundary Wall / Shed', count: 1 },
+    { nameHi: 'सोख्ता गड्ढा (Soak Pit)', nameEn: 'Community Soak Pit', count: 2 },
+    { nameHi: 'चेक डैम निर्माण', nameEn: 'Check Dam', count: 1 },
+    { nameHi: 'नाली निर्माण (Drainage)', nameEn: 'Drainage', count: 5 },
+    { nameHi: 'ड्रेनेज चैनल', nameEn: 'Drainage Channel', count: 2 },
+    { nameHi: 'कचरा प्रबंधन (MRF)', nameEn: 'Material Recovery Facility', count: 2 },
+    { nameHi: 'प्लास्टिक कचरा प्रबंधन', nameEn: 'Plastic Waste Mgmt', count: 1 },
+    { nameHi: 'वर्षा जल संचयन', nameEn: 'Rain Water Harvesting', count: 1 },
+    { nameHi: 'पीसीसी सड़क (Road CC)', nameEn: 'Road CC', count: 4 },
+    { nameHi: 'स्टेडियम / खेल क्लब', nameEn: 'Stadium / Sports Club', count: 1 },
+    { nameHi: 'स्ट्रीट लाइट', nameEn: 'Street Light', count: 3 },
+    { nameHi: 'शौचालय (Toilet)', nameEn: 'Toilet', count: 1 },
+    { nameHi: 'कचरा संग्रहण', nameEn: 'Waste Collection', count: 1 },
+    { nameHi: 'कुआँ (Well)', nameEn: 'Well', count: 1 },
+  ]
+
+  const recentWorks = [
+    { sno: 1, nameHi: 'सड़क निर्माण कार्य (Construction of Roads)', nameEn: 'Construction Of Roads', year: '2025-2026', statusHi: 'कार्य सृजित', statusEn: 'Creation of work', scheme: 'XV Finance Commission', cost: '₹ 9,60,400' },
+    { sno: 2, nameHi: 'ड्रेनेज चैनल निर्माण (Drainage Channel)', nameEn: 'Creation Of Drainage Channel For', year: '2025-2026', statusHi: 'पूर्ण', statusEn: 'Completion of work', scheme: 'XV Finance Commission', cost: '₹ 5,94,300' },
+    { sno: 3, nameHi: 'अमृत सरोवर / तालाब निर्माण कार्य', nameEn: 'Amrit Sarovar / Pond / Farm Pond', year: '2025-2026', statusHi: 'पूर्ण', statusEn: 'Completion of work', scheme: 'XV Finance Commission', cost: '₹ 14,85,000' },
+    { sno: 4, nameHi: 'पीसीसी सड़क निर्माण कार्य (Road CC)', nameEn: 'Construction Of Roads', year: '2025-2026', statusHi: 'पूर्ण', statusEn: 'Completion of work', scheme: 'XV Finance Commission', cost: '₹ 10,59,100' },
+    { sno: 5, nameHi: 'सोलर स्ट्रीट लाइट स्थापना', nameEn: 'Solar Street Lighting Installation', year: '2025-2026', statusHi: 'पूर्ण', statusEn: 'Completion of work', scheme: 'XV Finance Commission', cost: '₹ 80,000' },
+  ]
+
+  const workPhotoSlots = [
+    { id: 1, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 9,60,400', titleHi: 'सड़क निर्माण कार्य', titleEn: 'Construction Of Roads' },
+    { id: 2, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 5,94,300', titleHi: 'ड्रेनेज चैनल निर्माण', titleEn: 'Drainage Channel' },
+    { id: 3, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 14,85,000', titleHi: 'अमृत सरोवर / तालाब निर्माण', titleEn: 'Amrit Sarovar / Pond' },
+    { id: 4, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 10,59,100', titleHi: 'पीसीसी सड़क निर्माण (Road CC)', titleEn: 'Road CC Construction' },
+    { id: 5, photo: '/placeholder.jpg', year: '2025-2026', cost: '₹ 80,000', titleHi: 'सोलर स्ट्रीट लाइट स्थापना', titleEn: 'Solar Street Lights' },
+    { id: 6, photo: '/placeholder.jpg', year: 'GPDP / Ward 07', cost: '₹ 4,28,644', titleHi: 'उच्च विद्यालय में खुला जिम (Open Gym)', titleEn: 'Open Gym High School' },
+    { id: 7, photo: '/placeholder.jpg', year: 'Code: 53672352', cost: '₹ 5,15,100', titleHi: 'नाला एवं पेवर ब्लॉक कार्य', titleEn: 'Nala & Paver Block' },
+    { id: 8, photo: '/placeholder.jpg', year: '2022-2023', cost: 'XV Finance', titleHi: 'छठ घाट हेतु सीढ़ी निर्माण', titleEn: 'Chhat Ghat Stairs' },
+  ]
+
+  const heldUpWorks = [
+    { sno: 1, nameHi: 'समूह परिवारों के लिए कार्य (For Group Of Households)', nameEn: 'For Group Of Households', year: '2022-2023', registeredOn: '2022-03-23', scheme: 'XV Finance Commission' },
+    { sno: 2, nameHi: 'निर्माण कार्य (Irman Ka Karya)', nameEn: 'Irman Ka Karya', year: '2022-2023', registeredOn: '2022-03-17', scheme: 'XV Finance Commission' },
+    { sno: 3, nameHi: 'छठ घाट हेतु सीढ़ी का निर्माण कार्य', nameEn: 'Chhat Ghat Hetu Shidhi Ka Nirman Karya', year: '2022-2023', registeredOn: '2022-03-19', scheme: 'XV Finance Commission' },
+  ]
+
+  const fundLedger = [
+    { year: '2025-2026', receipt: '₹ 62,52,600', expenditure: '₹ 33,31,094', closing: '₹ 48,45,888' },
+    { year: '2024-2025', receipt: '₹ 62,52,600', expenditure: '₹ 15,86,898', closing: '₹ 29,91,018' },
+    { year: '2023-2024', receipt: '₹ 62,52,624', expenditure: '₹ 35,23,926', closing: '₹ 12,65,960' },
+    { year: '2022-2023', receipt: '₹ 62,52,500', expenditure: '₹ 30,71,675', closing: '₹ 31,16,376' },
+    { year: '2021-2022', receipt: '₹ 74,04,540', expenditure: '₹ 44,01,742', closing: '₹ 11,16,104' },
+    { year: '2020-2021', receipt: '₹ 80,99,333', expenditure: '₹ 0', closing: '₹ 0' },
+    { year: '2019-2020', receipt: '₹ 62,52,507', expenditure: '₹ 0', closing: '₹ 0' },
+  ]
+
+  const developmentPlans = [
+    { year: '2025-2026', amount: '₹ 63,82,718', type: 'Main Plan', works: 4 },
+    { year: '2024-2025', amount: '₹ 9,37,875', type: 'Supplementary Plan', works: 13 },
+    { year: '2023-2024', amount: '₹ 62,52,624', type: 'Main Plan', works: 130 },
+    { year: '2022-2023', amount: '₹ 23,51,200', type: 'Supplementary Plan', works: 8 },
+    { year: '2022-2023', amount: '₹ 10,45,700', type: 'Main Plan', works: 3 },
+    { year: '2021-2022', amount: '₹ 68,50,000', type: 'Supplementary Plan', works: 6 },
+    { year: '2021-2022', amount: '₹ 27,50,000', type: 'Main Plan', works: 3 },
+    { year: '2020-2021', amount: '₹ 64,00,100', type: 'Supplementary Plan', works: 14 },
+    { year: '2020-2021', amount: '₹ 2,80,000', type: 'Main Plan', works: 2 },
+    { year: '2019-2020', amount: '₹ 6,46,503', type: 'Supplementary Plan', works: 5 },
+    { year: '2019-2020', amount: '₹ 9,00,000', type: 'Main Plan', works: 2 },
+    { year: '2015-2016', amount: '₹ 93,02,640', type: 'Main Plan', works: 27 },
+    { year: '2014-2015', amount: '₹ 64,00,000', type: 'Main Plan', works: 10 },
+  ]
+
+  const electedMembers = [
+    { sno: 1, postHi: 'ग्राम मुखिया', postEn: 'Gram Mukhiya', nameHi: 'श्री बिहारी सदा', nameEn: 'SHRI BIHARI SADA', qual: '—' },
+    { sno: 2, postHi: 'ग्राम कचहरी सरपंच', postEn: 'Gram Sarpanch', nameHi: 'श्री आशुतोष कुमार', nameEn: 'SHRI ASHUTOSH KUMAR', qual: '—' },
+    { sno: 3, postHi: 'पंचायत समिति सदस्य', postEn: 'Panchayat Samiti Member', nameHi: 'श्रीमती ललिता देवी', nameEn: 'SMT. LALITA DEVI', qual: '—' },
+    { sno: 4, postHi: 'वार्ड सदस्य — वार्ड नं. 01', postEn: 'Ward Member — Ward No 1', nameHi: 'अनीता देवी', nameEn: 'ANITA DEVI', qual: 'Illiterate' },
+    { sno: 5, postHi: 'वार्ड सदस्य — वार्ड नं. 02', postEn: 'Ward Member — Ward No 2', nameHi: 'प्रमिला देवी', nameEn: 'PRAMILA DEVI', qual: 'Illiterate' },
+    { sno: 6, postHi: 'वार्ड सदस्य — वार्ड नं. 03', postEn: 'Ward Member — Ward No 3', nameHi: 'राजा राम सदा', nameEn: 'RAJA RAM SADA', qual: 'Illiterate' },
+    { sno: 7, postHi: 'वार्ड सदस्य — वार्ड नं. 04', postEn: 'Ward Member — Ward No 4', nameHi: 'सोनी देवी', nameEn: 'SONI DEVI', qual: 'Illiterate' },
+    { sno: 8, postHi: 'वार्ड सदस्य — वार्ड नं. 05', postEn: 'Ward Member — Ward No 5', nameHi: 'संदीप कुमार', nameEn: 'SANDEEP KUMAR', qual: 'Illiterate' },
+    { sno: 9, postHi: 'वार्ड सदस्य — वार्ड नं. 06', postEn: 'Ward Member — Ward No 6', nameHi: 'रेखा देवी', nameEn: 'REKHA DEVI', qual: 'Illiterate' },
+    { sno: 10, postHi: 'वार्ड सदस्य — वार्ड नं. 07', postEn: 'Ward Member — Ward No 7', nameHi: 'लयुति कुमारी', nameEn: 'LAYUTI KUMARI', qual: 'Illiterate' },
+    { sno: 11, postHi: 'वार्ड सदस्य — वार्ड नं. 08', postEn: 'Ward Member — Ward No 8', nameHi: 'छाया देवी', nameEn: 'CHHAYA DEVI', qual: 'Illiterate' },
+    { sno: 12, postHi: 'वार्ड सदस्य — वार्ड नं. 09', postEn: 'Ward Member — Ward No 9', nameHi: 'धर्मेंद्र कुमार', nameEn: 'DHARMENDRA KUMAR', qual: 'Illiterate' },
+    { sno: 13, postHi: 'वार्ड सदस्य — वार्ड नं. 10', postEn: 'Ward Member — Ward No 10', nameHi: 'यशोदा देवी', nameEn: 'YASHODA DEVI', qual: 'Primary' },
+    { sno: 14, postHi: 'वार्ड सदस्य — वार्ड नं. 11', postEn: 'Ward Member — Ward No 11', nameHi: 'चुनीलाल पासवान', nameEn: 'CHUNILAL PASWAN', qual: 'Below Primary' },
+    { sno: 15, postHi: 'वार्ड सदस्य — वार्ड नं. 12', postEn: 'Ward Member — Ward No 12', nameHi: 'कारी देवी', nameEn: 'KARI DEVI', qual: 'Below Primary' },
+  ]
+
   return (
     <LangProvider initialLang={initialLang}>
       {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
@@ -42,8 +129,6 @@ export default async function Page() {
         <section className="border-b border-gray-200 bg-white py-10">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex flex-col items-center justify-between gap-8 md:flex-row md:items-start md:gap-12">
-              
-              {/* Left Side: Exact eGramSwaraj Style Heading, Tagline & 2 Paragraphs */}
               <div className="flex-1 space-y-4 text-gray-800">
                 <div>
                   <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[#1a237e] md:text-4xl">
@@ -69,7 +154,6 @@ export default async function Page() {
                 </p>
               </div>
 
-              {/* Right Side: Exact eGramSwaraj Style Framed Portrait & Caption */}
               <div className="flex w-52 shrink-0 flex-col items-center">
                 <div className="h-56 w-48 overflow-hidden border border-gray-300 bg-white p-1 shadow-xs">
                   <img
@@ -89,13 +173,287 @@ export default async function Page() {
                   </p>
                 </div>
               </div>
-
             </div>
           </div>
         </section>
 
-        {/* Meri Panchayat Interactive Tabs (Click karne par hi khulega) */}
-        <VillageProfileTabs />
+        {/* Meri Panchayat Section — Click-to-Expand Accordions (Page Chota Rahega!) */}
+        <section id="village-profile" className="border-b border-border bg-secondary/20 py-10">
+          <div className="mx-auto max-w-6xl space-y-4 px-4">
+            
+            {/* Header Banner */}
+            <div className="mb-6 flex flex-col justify-between gap-4 rounded-xl bg-[#003366] p-5 text-white shadow-md sm:flex-row sm:items-center">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                  <span>{initialLang === 'hi' ? 'मेरी पंचायत डैशबोर्ड' : 'Meri Panchayat Dashboard'}</span>
+                  <span>•</span>
+                  <span>GP: 96646</span>
+                </div>
+                <h2 className="mt-1.5 font-heading text-xl font-bold md:text-2xl">
+                  {initialLang === 'hi' ? 'भिखारीघाट — ग्राम पंचायत प्रोफाइल (2014–2026)' : 'Bhikharighat — Gram Panchayat Profile (2014–2026)'}
+                </h2>
+                <p className="mt-0.5 text-xs text-white/85">
+                  {initialLang === 'hi'
+                    ? 'नीचे दिए गए किसी भी ऑप्शन पर क्लिक करके उसकी जानकारी देखें (Click any option below)'
+                    : 'Click on any option below to view its details'}
+                </p>
+              </div>
+              <a
+                href="https://meripanchayat.gov.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-bold text-[#003366] shadow-sm transition-opacity hover:opacity-90 sm:text-sm"
+              >
+                <span>{initialLang === 'hi' ? 'Meri Panchayat पोर्टल' : 'Meri Panchayat Portal'}</span>
+                <ExternalLink className="size-4" />
+              </a>
+            </div>
+
+            {/* Option 1: Work Dashboard */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>1. {initialLang === 'hi' ? 'कार्य डैशबोर्ड (Work Dashboard — 16 श्रेणियाँ, कुल 28 कार्य)' : 'Work Dashboard (16 Categories, 28 Works)'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="border-t border-border p-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {workCategories.map((cat, idx) => (
+                    <div key={idx} className="flex items-center justify-between rounded-lg border border-border bg-background p-3">
+                      <span className="truncate pr-2 text-xs font-bold">{initialLang === 'hi' ? cat.nameHi : cat.nameEn}</span>
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-xs font-extrabold text-primary">{cat.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </details>
+
+            {/* Option 2: Recent Work Activities (2025-2026) */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>2. {initialLang === 'hi' ? 'हाल के विकास कार्य (Recent Work Activities — 2025-26)' : 'Recent Work Activities (2025-26)'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="overflow-x-auto border-t border-border p-4">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-zinc-800 text-white">
+                      <th className="p-2.5">S.No.</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'कार्य का नाम' : 'Work Name'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'वर्ष' : 'Year'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'स्थिति' : 'Status'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'लागत (₹)' : 'Cost'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {recentWorks.map((w) => (
+                      <tr key={w.sno}>
+                        <td className="p-2.5">{w.sno}</td>
+                        <td className="p-2.5 font-bold">{initialLang === 'hi' ? w.nameHi : w.nameEn}</td>
+                        <td className="p-2.5 text-primary">{w.year}</td>
+                        <td className="p-2.5">{initialLang === 'hi' ? w.statusHi : w.statusEn}</td>
+                        <td className="p-2.5 font-bold">{w.cost}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            {/* Option 3: Work Photos (8 Slots) */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>3. {initialLang === 'hi' ? 'विकास कार्यों की तस्वीरें (Work Photo Gallery — 8 Slots)' : 'Development Work Photos (8 Slots)'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="border-t border-border p-4">
+                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+                  {workPhotoSlots.map((slot) => (
+                    <div key={slot.id} className="overflow-hidden rounded-lg border border-border bg-background">
+                      <div className="relative aspect-video w-full bg-muted">
+                        <img src={slot.photo} alt={slot.titleEn} className="h-full w-full object-cover" />
+                        <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">
+                          Slot #{slot.id}
+                        </span>
+                      </div>
+                      <div className="p-3">
+                        <div className="flex justify-between text-[11px] font-semibold text-primary">
+                          <span>{slot.year}</span>
+                          <span>{slot.cost}</span>
+                        </div>
+                        <p className="mt-1 text-xs font-bold">{initialLang === 'hi' ? slot.titleHi : slot.titleEn}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </details>
+
+            {/* Option 4: Held-up / Incomplete Works */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>4. {initialLang === 'hi' ? 'अधूरे / रुके हुए कार्य (Held-up / Incomplete Works)' : 'Held-up / Incomplete Works'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="overflow-x-auto border-t border-border p-4">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-zinc-800 text-white">
+                      <th className="p-2.5">S.No.</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'कार्य का नाम' : 'Work Name'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'वर्ष' : 'Year'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'पंजीकरण तिथि' : 'Registered On'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'योजना' : 'Scheme'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {heldUpWorks.map((item) => (
+                      <tr key={item.sno}>
+                        <td className="p-2.5">{item.sno}</td>
+                        <td className="p-2.5 font-bold">{initialLang === 'hi' ? item.nameHi : item.nameEn}</td>
+                        <td className="p-2.5 text-primary">{item.year}</td>
+                        <td className="p-2.5">{item.registeredOn}</td>
+                        <td className="p-2.5">{item.scheme}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            {/* Option 5: Funds Summary (2019-20 to 2025-26) */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>5. {initialLang === 'hi' ? 'पंचायत निधि विवरण (Funds Summary: 2019-20 से 2025-26)' : 'Funds Summary (2019-20 to 2025-26)'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="overflow-x-auto border-t border-border p-4">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-[#003366] text-white">
+                      <th className="p-2.5">{initialLang === 'hi' ? 'वित्तीय वर्ष' : 'Year'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'प्राप्त राशि (Receipt)' : 'Receipt'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'खर्च राशि (Expenditure)' : 'Expenditure'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'शेष राशि (Closing)' : 'Closing'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {fundLedger.map((r, i) => (
+                      <tr key={i}>
+                        <td className="p-2.5 font-bold text-primary">{r.year}</td>
+                        <td className="p-2.5 font-bold">{r.receipt}</td>
+                        <td className="p-2.5 font-semibold text-amber-700">{r.expenditure}</td>
+                        <td className="p-2.5 font-bold text-green-700">{r.closing}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            {/* Option 6: Development Plans (2014-15 to 2025-26) */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>6. {initialLang === 'hi' ? 'पंचायत विकास योजना (Development Plans: 2014-15 से 2025-26)' : 'Development Plans (2014-15 to 2025-26)'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="overflow-x-auto border-t border-border p-4">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-zinc-800 text-white">
+                      <th className="p-2.5">{initialLang === 'hi' ? 'वर्ष' : 'Year'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'योजना बजट' : 'Plan Amount'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'प्रकार' : 'Type'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'कुल कार्य' : 'Works'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {developmentPlans.map((p, i) => (
+                      <tr key={i}>
+                        <td className="p-2.5 font-bold text-primary">{p.year}</td>
+                        <td className="p-2.5 font-bold">{p.amount}</td>
+                        <td className="p-2.5">{p.type}</td>
+                        <td className="p-2.5 font-extrabold text-primary">{p.works}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+            {/* Option 7: Panchayat Audit */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>7. {initialLang === 'hi' ? 'पंचायत ऑडिट विवरण (Panchayat Audit — 15FC)' : 'Panchayat Audit (15FC)'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="grid gap-4 border-t border-border p-4 sm:grid-cols-4">
+                <div className="rounded-lg border border-border bg-background p-3">
+                  <p className="text-xs text-muted-foreground">Scheme</p>
+                  <p className="mt-1 font-bold text-primary">15FC (15th Finance)</p>
+                </div>
+                <div className="rounded-lg border border-border bg-background p-3">
+                  <p className="text-xs text-muted-foreground">Period Under Audit</p>
+                  <p className="mt-1 font-bold">2021 – 2022</p>
+                </div>
+                <div className="rounded-lg border border-border bg-background p-3">
+                  <p className="text-xs text-muted-foreground">Start Date</p>
+                  <p className="mt-1 font-bold">23/04/2023</p>
+                </div>
+                <div className="rounded-lg border border-border bg-background p-3">
+                  <p className="text-xs text-muted-foreground">End Date</p>
+                  <p className="mt-1 font-bold">23/04/2023</p>
+                </div>
+              </div>
+            </details>
+
+            {/* Option 8: Elected Ward Members (Ward 01 - 12) */}
+            <details className="group rounded-xl border border-border bg-card shadow-xs">
+              <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
+                <span>8. {initialLang === 'hi' ? 'पंचायत प्रतिनिधि एवं निर्वाचित वार्ड सदस्य (वार्ड 01 – 12)' : 'Elected Representatives & Ward Members (1–12)'}</span>
+                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                  {initialLang === 'hi' ? 'खोलें / बंद करें ▼' : 'Toggle ▼'}
+                </span>
+              </summary>
+              <div className="overflow-x-auto border-t border-border p-4">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-zinc-800 text-white">
+                      <th className="p-2.5">S.No.</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'पद / वार्ड' : 'Post / Ward'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'सदस्य का नाम' : 'Member Name'}</th>
+                      <th className="p-2.5">{initialLang === 'hi' ? 'योग्यता' : 'Qualification'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {electedMembers.map((m) => (
+                      <tr key={m.sno}>
+                        <td className="p-2.5">{m.sno}</td>
+                        <td className="p-2.5 font-semibold text-primary">{initialLang === 'hi' ? m.postHi : m.postEn}</td>
+                        <td className="p-2.5 font-bold">{initialLang === 'hi' ? `${m.nameHi} (${m.nameEn})` : m.nameEn}</td>
+                        <td className="p-2.5 text-muted-foreground">{m.qual}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+          </div>
+        </section>
 
         <ComplaintSection workDone={data.workDone} />
         <LibrarySection books={data.books} />
