@@ -12,6 +12,8 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
   const { t, lang, setLang } = useLang()
   const [open, setOpen] = useState(false)
 
+  const profileLabel = lang === 'hi' ? 'विलेज प्रोफाइल' : 'Village Profile'
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
@@ -39,13 +41,21 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
         <nav aria-label={t.menu} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {NAV_KEYS.map((key) => (
-              <li key={key}>
+              <li key={key} className="flex items-center gap-1">
                 <a
                   href={`#${key}`}
                   className="rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   {t.nav[key]}
                 </a>
+                {key === 'complaint' && (
+                  <a
+                    href="#village-profile"
+                    className="rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    {profileLabel}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
@@ -70,7 +80,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
         <nav id="mobile-nav" aria-label={t.menu} className="border-t border-border lg:hidden">
           <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-1 px-4 py-3">
             {NAV_KEYS.map((key) => (
-              <li key={key}>
+              <li key={key} className="contents">
                 <a
                   href={`#${key}`}
                   onClick={() => setOpen(false)}
@@ -78,6 +88,15 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
                 >
                   {t.nav[key]}
                 </a>
+                {key === 'complaint' && (
+                  <a
+                    href="#village-profile"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary"
+                  >
+                    {profileLabel}
+                  </a>
+                )}
               </li>
             ))}
           </ul>
