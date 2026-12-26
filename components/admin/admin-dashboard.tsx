@@ -30,9 +30,9 @@ export default async function Page() {
   const themeKey = typeof settings?.theme_color === 'string' ? settings.theme_color : 'green'
   const themeCss = THEME_STYLES[themeKey] ?? ''
 
-  // Filter out class 9 (Village PDFs) from Student E-Library
-  const studentBooks = data.books.filter((b: any) => Number(b.class_num) !== 9)
-  const villagePdfs = data.books.filter((b: any) => Number(b.class_num) === 9)
+  // TypeScript-safe filtering (No 'any' type)
+  const studentBooks = data.books.filter((b) => Number(b.class_num) !== 9)
+  const villagePdfs = data.books.filter((b) => Number(b.class_num) === 9)
 
   const workCategories = [
     { nameHi: 'अमृत सरोवर', nameEn: 'Amrit Sarovar', count: 1 },
@@ -62,7 +62,7 @@ export default async function Page() {
   ]
 
   // Admin Panel (Work Done) se upload hui photos
-  const adminWorkPhotos = (data.workDone as Array<Record<string, unknown>>)
+  const adminWorkPhotos = (data.workDone as unknown as Array<Record<string, unknown>>)
     .filter((w) => w.after_url || w.before_url)
     .map((w, index) => ({
       id: `admin-${index + 1}`,
@@ -305,7 +305,7 @@ export default async function Page() {
                       {initialLang === 'hi' ? 'अपलोड की गई पंचायत PDF रिपोर्ट्स (Download PDF)' : 'Uploaded Panchayat PDF Reports'}
                     </h4>
                     <div className="grid gap-2.5 sm:grid-cols-2">
-                      {villagePdfs.map((pdf: any) => (
+                      {villagePdfs.map((pdf) => (
                         <a
                           key={pdf.id}
                           href={pdf.url}
