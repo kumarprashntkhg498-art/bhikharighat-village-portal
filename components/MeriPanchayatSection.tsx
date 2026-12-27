@@ -22,40 +22,41 @@ export function MeriPanchayatSection() {
   }, []);
 
   return (
-    <section className="relative w-full min-h-[420px] flex items-center justify-center py-16 px-4 overflow-hidden bg-slate-900">
-      {/* Background Slideshow */}
-      {slides.map((src, index) => (
-        <img
-          key={src}
-          src={src}
-          alt={`Bhikharighat Slide ${index + 1}`}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-            index === current ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      ))}
+    <section className="w-full py-10 px-4 bg-slate-950 text-white">
+      <div className="max-w-6xl mx-auto">
+        {/* Heading */}
+        <div className="text-center mb-6">
+          <h2 className="text-3xl md:text-4xl font-bold mb-2">
+            Meri Panchayat - Bhikharighat
+          </h2>
+          <p className="text-base md:text-lg text-gray-300">
+            Hamari Gram Panchayat ki jhalak, vikas karya aur mahatvapurna jankariyan.
+          </p>
+        </div>
 
-      {/* Dark overlay taaki upar ka text saaf padha ja sake */}
-      <div className="absolute inset-0 bg-black/50" />
-
-      {/* Section Content */}
-      <div className="relative z-10 max-w-5xl mx-auto text-center text-white">
-        <h2 className="text-3xl md:text-4xl font-bold mb-3 drop-shadow">
-          Meri Panchayat - Bhikharighat
-        </h2>
-        <p className="text-base md:text-lg text-gray-200 max-w-2xl mx-auto drop-shadow">
-          Hamari Gram Panchayat ki jhalak, vikas karya aur mahatvapurna jankariyan.
-        </p>
+        {/* Bada Slider Box (Photo bilkul nahi kategi, poori dikhegi) */}
+        <div className="relative w-full h-[320px] sm:h-[450px] md:h-[580px] rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-2xl">
+          {slides.map((src, index) => (
+            <img
+              key={src}
+              src={src}
+              alt={`Bhikharighat Slide ${index + 1}`}
+              className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-1000 ${
+                index === current ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+        </div>
 
         {/* Slide Dots Indicator */}
-        <div className="flex justify-center gap-2 mt-6">
+        <div className="flex justify-center gap-2.5 mt-5">
           {slides.map((_, idx) => (
             <button
               key={idx}
               onClick={() => setCurrent(idx)}
               aria-label={`Slide ${idx + 1}`}
-              className={`h-2.5 rounded-full transition-all ${
-                idx === current ? 'w-8 bg-emerald-400' : 'w-2.5 bg-white/60'
+              className={`h-3 rounded-full transition-all ${
+                idx === current ? 'w-10 bg-emerald-400' : 'w-3 bg-white/50'
               }`}
             />
           ))}
