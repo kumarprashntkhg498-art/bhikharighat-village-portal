@@ -10,6 +10,7 @@ import { SchemesSection } from '@/components/portal/schemes-section'
 import { HelplineSection, VillageStatusSection } from '@/components/portal/status-helpline'
 import { TeamSection } from '@/components/portal/team-section'
 import { SiteFooter } from '@/components/portal/site-footer'
+import { MeriPanchayatSection } from '@/components/MeriPanchayatSection'
 import { getPortalData } from '@/lib/portal-data'
 import type { Lang } from '@/lib/types'
 
@@ -551,9 +552,9 @@ export default async function Page() {
             </div>
           </div>
         </section>
-      </main>
+        <MeriPanchayatSection />
+       </main>
       <SiteFooter />
     </LangProvider>
   )
 }
-import MeriPanchayatSection from "@/components/MeriPanchayatSection";
