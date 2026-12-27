@@ -556,3 +556,4 @@ export default async function Page() {
     </LangProvider>
   )
 }
+import MeriPanchayatSection from "@/components/MeriPanchayatSection";
