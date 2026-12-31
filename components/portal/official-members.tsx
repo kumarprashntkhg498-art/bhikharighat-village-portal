@@ -12,7 +12,7 @@ interface OfficialMember {
   title_hi: string
   title_en: string
   url?: string | null
-  cover_url?: string | null
+  kind?: string | null
   sort?: number
 }
 
@@ -24,7 +24,7 @@ const FALLBACK_MEMBERS: OfficialMember[] = [
     title_hi: 'श्री बिहारी सदा',
     title_en: 'Shri Bihari Sada',
     url: '',
-    cover_url: '',
+    kind: '',
   },
   {
     id: '2',
@@ -33,7 +33,7 @@ const FALLBACK_MEMBERS: OfficialMember[] = [
     title_hi: 'श्रीमती ललिता देवी',
     title_en: 'Smt. Lalita Devi',
     url: '',
-    cover_url: '',
+    kind: '',
   },
   {
     id: '3',
@@ -42,7 +42,7 @@ const FALLBACK_MEMBERS: OfficialMember[] = [
     title_hi: 'श्री आशुतोष कुमार',
     title_en: 'Shri Ashutosh Kumar',
     url: '',
-    cover_url: '',
+    kind: '',
   },
 ]
 
@@ -55,7 +55,6 @@ export function OfficialMembersSection() {
     async function fetchOfficialMembers() {
       try {
         const supabase = createClient()
-        // सिर्फ class_num = 99 वाले Official Members ही लोड होंगे (Team से बिल्कुल अलग)
         const { data } = await supabase
           .from('books')
           .select('*')
@@ -92,7 +91,7 @@ export function OfficialMembersSection() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {visibleMembers.map((member) => {
-              const cleanPhone = (member.url || '').replace(/\D/g, '')
+              const cleanPhone = (member.kind || '').replace(/\D/g, '')
               const whatsappUrl = 'https://' + 'wa.' + 'me/91' + cleanPhone
 
               return (
@@ -102,9 +101,9 @@ export function OfficialMembersSection() {
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-emerald-600/30 bg-emerald-100 flex items-center justify-center">
-                      {member.cover_url ? (
+                      {member.url ? (
                         <img
-                          src={member.cover_url}
+                          src={member.url}
                           alt={member.title_hi}
                           className="h-full w-full object-cover"
                         />
