@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import { MapPin, ExternalLink, Upload, FileText } from 'lucide-react'
+import { MapPin, ExternalLink, Upload, FileText, Home, MessageSquareWarning, Hammer, Users } from 'lucide-react'
 import { LangProvider } from '@/components/lang-provider'
 import { SiteHeader } from '@/components/portal/site-header'
 import { Hero } from '@/components/portal/hero'
@@ -9,8 +9,8 @@ import { GallerySection } from '@/components/portal/gallery-section'
 import { SchemesSection } from '@/components/portal/schemes-section'
 import { HelplineSection, VillageStatusSection } from '@/components/portal/status-helpline'
 import { TeamSection } from '@/components/portal/team-section'
+import { OfficialMembersSection } from '@/components/portal/official-members'
 import { SiteFooter } from '@/components/portal/site-footer'
-import { MeriPanchayatSection } from '@/components/MeriPanchayatSection'
 import { getPortalData } from '@/lib/portal-data'
 import type { Lang } from '@/lib/types'
 
@@ -31,7 +31,9 @@ export default async function Page() {
   const themeKey = typeof settings?.theme_color === 'string' ? settings.theme_color : 'green'
   const themeCss = THEME_STYLES[themeKey] ?? ''
 
-  // TypeScript-safe filtering (No 'any' type)
+  const embedMapUrl = 'https://' + 'maps.google.' + 'com/maps?q=Bhikharighat,Khagaria,Bihar,848203&t=&z=14&ie=UTF8&iwloc=&output=embed'
+  const liveGpsUrl = 'https://' + 'www.google.' + 'com/maps/dir/?api=1&destination=Bhikharighat,Khagaria,Bihar,848203&travelmode=driving'
+
   const studentBooks = data.books.filter((b) => Number(b.class_num) !== 9)
   const villagePdfs = data.books.filter((b) => Number(b.class_num) === 9)
 
@@ -62,7 +64,6 @@ export default async function Page() {
     { sno: 5, nameHi: 'सोलर स्ट्रीट लाइट स्थापना', nameEn: 'Solar Street Lighting Installation', year: '2025-2026', statusHi: 'पूर्ण', statusEn: 'Completion of work', scheme: 'XV Finance Commission', cost: '₹ 80,000' },
   ]
 
-  // Admin Panel (Work Done) se upload hui photos
   const adminWorkPhotos = (data.workDone as unknown as Array<Record<string, unknown>>)
     .filter((w) => w.after_url || w.before_url)
     .map((w, index) => ({
@@ -141,10 +142,10 @@ export default async function Page() {
     <LangProvider initialLang={initialLang}>
       {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
       <SiteHeader logoUrl={logoUrl} />
-      <main>
+      <main className="pb-16 md:pb-0">
         <Hero notices={data.notices} />
 
-        {/* Exact eGramSwaraj Style Portal Intro & Portrait Photo Box */}
+        {/* Portal Intro & Portrait Photo Box */}
         <section className="border-b border-gray-200 bg-white py-10">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex flex-col items-center justify-between gap-8 md:flex-row md:items-start md:gap-12">
@@ -199,8 +200,6 @@ export default async function Page() {
         {/* Meri Panchayat Section — Click-to-Expand Accordions */}
         <section id="village-profile" className="border-b border-border bg-secondary/20 py-10">
           <div className="mx-auto max-w-6xl space-y-4 px-4">
-            
-            {/* Header Banner */}
             <div className="mb-6 flex flex-col justify-between gap-4 rounded-xl bg-[#003366] p-5 text-white shadow-md sm:flex-row sm:items-center">
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
@@ -231,13 +230,13 @@ export default async function Page() {
                   rel="noopener noreferrer"
                   className="inline-flex w-fit items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#003366] shadow-sm transition-opacity hover:opacity-90 sm:text-sm"
                 >
-                  <span>{initialLang === 'hi' ? 'Meri Panchayat' : 'Meri Panchayat'}</span>
+                  <span>Meri Panchayat</span>
                   <ExternalLink className="size-4" />
                 </a>
               </div>
             </div>
 
-            {/* Option 1: Work Dashboard */}
+            {/* Option 1 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>1. {initialLang === 'hi' ? 'कार्य डैशबोर्ड (Work Dashboard — 16 श्रेणियाँ, कुल 28 कार्य)' : 'Work Dashboard (16 Categories, 28 Works)'}</span>
@@ -257,7 +256,7 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 2: Recent Work Activities (2025-2026) */}
+            {/* Option 2 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>2. {initialLang === 'hi' ? 'हाल के विकास कार्य (Recent Work Activities — 2025-26)' : 'Recent Work Activities (2025-26)'}</span>
@@ -291,7 +290,7 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 3: Work Photos & Uploaded PDF Reports */}
+            {/* Option 3 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>3. {initialLang === 'hi' ? 'विकास कार्यों की तस्वीरें एवं PDF रिपोर्ट (Photos & PDFs)' : 'Development Work Photos & PDFs'}</span>
@@ -344,7 +343,7 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 4: Held-up / Incomplete Works */}
+            {/* Option 4 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>4. {initialLang === 'hi' ? 'अधूरे / रुके हुए कार्य (Held-up / Incomplete Works)' : 'Held-up / Incomplete Works'}</span>
@@ -378,7 +377,7 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 5: Funds Summary (2019-20 to 2025-26) */}
+            {/* Option 5 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>5. {initialLang === 'hi' ? 'पंचायत निधि विवरण (Funds Summary: 2019-20 से 2025-26)' : 'Funds Summary (2019-20 to 2025-26)'}</span>
@@ -410,7 +409,7 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 6: Development Plans (2014-15 to 2025-26) */}
+            {/* Option 6 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>6. {initialLang === 'hi' ? 'पंचायत विकास योजना (Development Plans: 2014-15 से 2025-26)' : 'Development Plans (2014-15 to 2025-26)'}</span>
@@ -442,7 +441,7 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 7: Panchayat Audit */}
+            {/* Option 7 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>7. {initialLang === 'hi' ? 'पंचायत ऑडिट विवरण (Panchayat Audit — 15FC)' : 'Panchayat Audit (15FC)'}</span>
@@ -470,7 +469,7 @@ export default async function Page() {
               </div>
             </details>
 
-            {/* Option 8: Elected Ward Members (Ward 01 - 12) */}
+            {/* Option 8 */}
             <details className="group rounded-xl border border-border bg-card shadow-xs">
               <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-heading text-base font-bold text-foreground hover:bg-secondary/40">
                 <span>8. {initialLang === 'hi' ? 'पंचायत प्रतिनिधि एवं निर्वाचित वार्ड सदस्य (वार्ड 01 – 12)' : 'Elected Representatives & Ward Members (1–12)'}</span>
@@ -501,7 +500,6 @@ export default async function Page() {
                 </table>
               </div>
             </details>
-
           </div>
         </section>
 
@@ -511,40 +509,45 @@ export default async function Page() {
         <SchemesSection schemes={data.schemes} settings={data.settings} />
         <VillageStatusSection items={data.status} />
         <HelplineSection />
+
+        {/* Team AgriWithPrashant Section */}
         <TeamSection settings={data.settings} team={data.team} />
 
-        {/* Real Bhikharighat Google Map Section */}
+        {/* Team AgriWithPrashant के ठीक नीचे Official Village Members Section */}
+        <OfficialMembersSection />
+
+        {/* सिर्फ एक ही 100% Working Google Map + Live GPS Navigation Section */}
         <section id="map" className="border-t border-border bg-secondary/30 py-12">
           <div className="mx-auto max-w-6xl px-4">
             <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-700/10 px-3 py-1 text-xs font-semibold text-emerald-800">
                   <MapPin className="size-3.5" aria-hidden="true" />
-                  <span>{initialLang === 'hi' ? 'गाँव की लोकेशन' : 'Village Location'}</span>
+                  <span>{initialLang === 'hi' ? 'गाँव की लोकेशन व लाइव नेविगेशन' : 'Village Location & Live GPS'}</span>
                 </div>
                 <h2 className="font-heading text-2xl font-bold text-foreground md:text-3xl">
                   {initialLang === 'hi' ? 'हमारा गाँव नक्शे पर — भिखारीघाट' : 'Bhikharighat on Map'}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {initialLang === 'hi'
-                    ? 'ग्राम- भिखारीघाट, पोस्ट- बुधवा, थाना- अलौली, जिला- खगड़िया, बिहार - 848203'
-                    : 'Village Bhikharighat, Post Budhwa, PS Alauli, Dist. Khagaria, Bihar - 848203'}
+                    ? 'आप कहीं भी हों, नीचे दिए बटन से अपनी लोकेशन से सीधे भिखारीघाट (थाना- अलौली, जिला- खगड़िया, बिहार - 848203) तक का लाइव रास्ता ट्रैक करें।'
+                    : 'Wherever you are, track live turn-by-turn GPS directions to Village Bhikharighat, PS Alauli, Dist. Khagaria, Bihar - 848203'}
                 </p>
               </div>
               <a
-                href="https://google.com"
+                href={liveGpsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                className="inline-flex w-fit items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
               >
-                <span>{initialLang === 'hi' ? 'Google Maps में रास्ता देखें' : 'Open in Google Maps'}</span>
+                <span>{initialLang === 'hi' ? '🧭 मेरी लोकेशन से गाँव तक लाइव रास्ता देखें (GPS)' : '🧭 Start Live GPS Navigation to Village'}</span>
                 <ExternalLink className="size-4" aria-hidden="true" />
               </a>
             </div>
             <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
               <iframe
                 title="Bhikharighat Village Map"
-                src="https://google.com"
+                src={embedMapUrl}
                 className="h-[360px] w-full border-0 md:h-[420px]"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -552,8 +555,32 @@ export default async function Page() {
             </div>
           </div>
         </section>
-        <MeriPanchayatSection />
-       </main>
+      </main>
+
+      {/* मोबाइल के लिए फिक्स्ड बॉटम नेविगेशन बार */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-emerald-100 bg-white/95 py-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden">
+        <a href="#top" className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-emerald-800">
+          <Home className="size-5" />
+          <span>{initialLang === 'hi' ? 'होम' : 'Home'}</span>
+        </a>
+        <a href="#village-profile" className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-600 hover:text-emerald-700">
+          <Hammer className="size-5" />
+          <span>{initialLang === 'hi' ? 'ग्राम कार्य' : 'Works'}</span>
+        </a>
+        <a href="#complaints" className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-600 hover:text-emerald-700">
+          <MessageSquareWarning className="size-5" />
+          <span>{initialLang === 'hi' ? 'शिकायत' : 'Complaint'}</span>
+        </a>
+        <a href="#official-members" className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-600 hover:text-emerald-700">
+          <Users className="size-5" />
+          <span>{initialLang === 'hi' ? 'प्रतिनिधि' : 'Members'}</span>
+        </a>
+        <a href="#map" className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-600 hover:text-emerald-700">
+          <MapPin className="size-5" />
+          <span>{initialLang === 'hi' ? 'रास्ता (GPS)' : 'GPS Map'}</span>
+        </a>
+      </nav>
+
       <SiteFooter />
     </LangProvider>
   )
