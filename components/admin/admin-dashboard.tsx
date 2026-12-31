@@ -249,33 +249,29 @@ export function AdminDashboard({ email }: { email: string }) {
           />
         )}
 
-        {tab === 'official' && (
+                {tab === 'official' && (
           <CrudSection
             table="books"
             title="Official Village Members (मुखिया, पंचायत समिति, सरपंच व वार्ड सदस्य)"
             folder="team"
             order={[{ column: 'sort' }]}
-            defaults={{ class_num: 99, kind: 'book', url: '', sort: 1 }}
+            defaults={{ class_num: 99, url: '', kind: '', sort: 1 }}
             summary={(r) =>
               Number(r.class_num) === 99
                 ? {
                     primary: `${r.title_hi} (${r.subject_hi})`,
-                    secondary: `Contact: ${r.url || 'Not Added'} · Order: ${r.sort}`,
+                    secondary: `Contact: ${r.kind || 'Not Added'} · Order: ${r.sort}`,
                   }
                 : { primary: `[E-Library / PDF] ${r.title_en}`, secondary: 'Library Item (इसे न छेड़ें)' }
             }
             fields={[
-              { key: 'cover_url', label: 'प्रतिनिधि की फोटो अपलोड करें (Picture)', type: 'image', wide: true },
+              { key: 'url', label: 'प्रतिनिधि की फोटो अपलोड करें (Picture)', type: 'image', wide: true },
               { key: 'subject_hi', label: 'पद (Position - हिंदी में, जैसे: वर्तमान ग्राम मुखिया)', type: 'text', required: true },
               { key: 'subject_en', label: 'Position (English - e.g. Current Gram Mukhiya)', type: 'text', required: true },
               { key: 'title_hi', label: 'सदस्य का नाम (हिंदी में)', type: 'text', required: true },
               { key: 'title_en', label: 'Member Name (English)', type: 'text', required: true },
-              { key: 'url', label: 'मोबाइल नंबर (Contact Number)', type: 'text' },
+              { key: 'kind', label: 'मोबाइल नंबर (Contact Number)', type: 'text' },
               { key: 'sort', label: 'क्रम संख्या (1, 2, 3...)', type: 'number' },
             ]}
           />
         )}
-      </main>
-    </div>
-  )
-}
