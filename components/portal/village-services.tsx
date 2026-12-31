@@ -266,7 +266,13 @@ export function VillageServicesSection() {
 
     async function autoFetchRegionalMandi() {
       try {
-        const res = await fetch('/api/mandi')
+        const publicKey = '579b464db66ec23bdd000001cdd3946e44ce4aad7209ff7b23ac571b'
+        const apiUrl =
+          'https://' +
+          'api.data.gov.' +
+          `in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${publicKey}&format=json&filters[state]=Bihar&limit=100`
+
+        const res = await fetch(apiUrl)
         const data = await res.json()
 
         if (Array.isArray(data?.records) && data.records.length > 0) {
