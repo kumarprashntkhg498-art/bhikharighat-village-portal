@@ -1,579 +1,382 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
-  ShieldAlert,
+  Camera,
+  ClipboardPen,
+  Loader2,
   Search,
   CheckCircle2,
   Clock,
   Copy,
-  Lock,
-  Unlock,
   ChevronDown,
   ChevronUp,
-  Send,
-  Trash2,
-  Camera,
-  X,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { useLang } from '@/components/lang-provider'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { createClient } from '@/lib/supabase/client'
+import { isMediaUrl, isValidImage, uploadToMedia } from '@/lib/media'
+import { SectionHeading } from './section-heading'
+import type { WorkDone } from '@/lib/types'
 
-interface ComplaintItem {
-  token: string
-  category: string
-  ward: string
+interface TrackedComplaint {
+  id: string
   description: string
-  photo?: string
-  status: string
-  date: string
+  status?: string
+  resolved?: boolean
+  created_at?: string
+  photo_url?: string | null
 }
 
-interface WorkDoneItem {
-  id?: string | number
-  title_hi?: string
-  title_en?: string
-  description_hi?: string
-  description_en?: string
-  before_url?: string
-  after_url?: string
-  [key: string]: unknown
-}
-
-const SAMPLE_COMPLAINTS: Record<string, ComplaintItem> = {
-  'BKG-101': {
-    token: 'BKG-101',
-    category: 'सड़क व नाली (Road & Drainage)',
-    ward: 'वार्ड नं. 03',
-    description: 'मुख्य गली की नाली जाम है और पानी सड़क पर बह रहा है।',
-    status: 'जाँच चल रही है',
-    date: '30/12/2026',
-  },
-  'BKG-102': {
-    token: 'BKG-102',
-    category: 'स्ट्रीट लाइट (Street Light)',
-    ward: 'वार्ड नं. 01',
-    description: 'चौक के पास सोलर स्ट्रीट लाइट खराब है।',
-    status: 'समाधान हो गया',
-    date: '28/12/2026',
-  },
-}
-
-export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] }) {
-  const { lang } = useLang()
-
-  const [category, setCategory] = useState('सड़क मरम्मत (Road Repair)')
-  const [ward, setWard] = useState('')
-  const [description, setDescription] = useState('')
-  const [photo, setPhoto] = useState<string>('')
+export function ComplaintSection({ workDone }: { workDone: WorkDone[] }) {
+  const { t, pick, lang } = useLang()
+  const c = t.complaint
+  const [sending, setSending] = useState(false)
+  const [preview, setPreview] = useState<string | null>(null)
   const [generatedToken, setGeneratedToken] = useState<string | null>(null)
 
-  const [searchToken, setSearchToken] = useState('')
-  const [trackedResult, setTrackedResult] = useState<ComplaintItem | 'NOT_FOUND' | null>(null)
+  // टोकन स्टेटस ट्रैकिंग के लिए स्टेट्स
+  const [tokenQuery, setTokenQuery] = useState('')
+  const [tracking, setTracking] = useState(false)
+  const [trackedData, setTrackedData] = useState<TrackedComplaint | 'NOT_FOUND' | null>(null)
 
-  const [complaints, setComplaints] = useState<Record<string, ComplaintItem>>(SAMPLE_COMPLAINTS)
-  const [isAdmin, setIsAdmin] = useState(false)
+  // मोबाइल पर लंबा न लगे इसलिए Before/After में More बटन
   const [showAllWorks, setShowAllWorks] = useState(false)
 
-  useEffect(() => {
-    const saved = localStorage.getItem('bkg_portal_complaints_v2')
-    if (saved) {
-      try {
-        setComplaints(JSON.parse(saved))
-      } catch (e) {
-        console.error(e)
-      }
-    }
-  }, [])
-
-  const saveComplaints = (updated: Record<string, ComplaintItem>) => {
-    setComplaints(updated)
-    try {
-      localStorage.setItem('bkg_portal_complaints_v2', JSON.stringify(updated))
-    } catch (e) {
-      console.error('Storage limit exceeded', e)
-    }
-  }
-
-  // फोटो को कंप्रेस करके सेव करने का फंक्शन ताकि फोन पर तेज़ चले
-  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      const img = new Image()
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        const maxWidth = 700
-        const scale = Math.min(1, maxWidth / img.width)
-        canvas.width = img.width * scale
-        canvas.height = img.height * scale
-        const ctx = canvas.getContext('2d')
-        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height)
-        setPhoto(canvas.toDataURL('image/jpeg', 0.7))
-      }
-      img.src = event.target?.result as string
-    }
-    reader.readAsDataURL(file)
-  }
-
-  const handleSubmitComplaint = (e: React.FormEvent) => {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!description.trim()) return
+    const form = e.currentTarget
+    const data = new FormData(form)
+    const name = String(data.get('name') ?? '').trim()
+    const phone = String(data.get('phone') ?? '').trim()
+    const rawDesc = String(data.get('description') ?? '').trim()
+    const photo = data.get('photo') as File | null
 
-    const randomCode = Math.floor(1000 + Math.random() * 9000)
-    const newToken = `BKG-${randomCode}`
+    if (!/^[0-9+ -]{6,15}$/.test(phone)) return toast.error(c.invalidPhone)
+    if (photo && photo.size > 0 && !isValidImage(photo)) return toast.error(c.invalidImage)
 
-    const newEntry: ComplaintItem = {
-      token: newToken,
-      category,
-      ward: ward.trim() || 'भिखारीघाट',
-      description: description.trim(),
-      photo: photo || undefined,
-      status: 'शिकायत दर्ज हो गई है (समीक्षा में)',
-      date: new Date().toLocaleDateString('hi-IN'),
+    // यूज़र के लिए 4 अंकों का यूनिक टोकन नंबर बनाएँ
+    const randomNum = Math.floor(1000 + Math.random() * 9000)
+    const token = `BKG-${randomNum}`
+
+    // टोकन को विवरण के साथ सेव करें ताकि आपके /admin में भी दिखे और यूज़र ट्रैक भी कर सके
+    const descriptionWithToken = `[Token: ${token}] ${rawDesc}`
+
+    setSending(true)
+    try {
+      const supabase = createClient()
+      const photo_url =
+        photo && photo.size > 0 ? await uploadToMedia(supabase, 'complaints', photo) : null
+
+      const { error } = await supabase
+        .from('complaints')
+        .insert({ name, phone, description: descriptionWithToken, photo_url })
+
+      if (error) throw error
+
+      toast.success(c.success)
+      setGeneratedToken(token)
+      setTokenQuery(token)
+      form.reset()
+      setPreview(null)
+    } catch {
+      toast.error(c.error)
+    } finally {
+      setSending(false)
     }
-
-    const updated = { ...complaints, [newToken]: newEntry }
-    saveComplaints(updated)
-    setGeneratedToken(newToken)
-    setSearchToken(newToken)
-    setTrackedResult(newEntry)
-    setWard('')
-    setDescription('')
-    setPhoto('')
   }
 
-  const handleCopyToken = (token: string) => {
+  // Supabase डेटाबेस से लाइव स्टेटस (Pending या Resolved) चेक करना
+  async function handleTrackStatus(e: React.FormEvent) {
+    e.preventDefault()
+    const cleanToken = tokenQuery.trim().toUpperCase()
+    if (!cleanToken) return
+
+    setTracking(true)
+    try {
+      const supabase = createClient()
+      const { data, error } = await supabase
+        .from('complaints')
+        .select('id, description, status, resolved, created_at, photo_url')
+        .ilike('description', `%[Token: ${cleanToken}]%`)
+        .limit(1)
+        .maybeSingle()
+
+      if (error || !data) {
+        setTrackedData('NOT_FOUND')
+      } else {
+        setTrackedData(data as TrackedComplaint)
+      }
+    } catch {
+      setTrackedData('NOT_FOUND')
+    } finally {
+      setTracking(false)
+    }
+  }
+
+  function copyToken(token: string) {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(token)
-      alert(
+      toast.success(
         lang === 'hi'
-          ? `टोकन नंबर ${token} कॉपी हो गया! इसे सुरक्षित रखें।`
-          : `Token ${token} copied! Keep it safe to track status.`
+          ? `टोकन ${token} कॉपी हो गया! इसे सुरक्षित रखें।`
+          : `Token ${token} copied!`
       )
     }
   }
 
-  const handleTrack = (e: React.FormEvent) => {
-    e.preventDefault()
-    const clean = searchToken.trim().toUpperCase()
-    if (!clean) return
-    if (complaints[clean]) {
-      setTrackedResult(complaints[clean])
-    } else {
-      setTrackedResult('NOT_FOUND')
-    }
-  }
-
-  const toggleAdmin = () => {
-    if (!isAdmin) {
-      const pass = prompt(
-        lang === 'hi'
-          ? 'एडमिन पासवर्ड डालें (डिफ़ॉल्ट: 1234):'
-          : 'Enter Admin Password (Default: 1234):'
-      )
-      if (pass === '1234') setIsAdmin(true)
-      else if (pass !== null) alert(lang === 'hi' ? 'गलत पासवर्ड!' : 'Wrong Password!')
-    } else {
-      setIsAdmin(false)
-    }
-  }
-
-  const handleStatusChange = (token: string, newStatus: string) => {
-    const updated = {
-      ...complaints,
-      [token]: {
-        ...complaints[token],
-        status: newStatus,
-        date: new Date().toLocaleDateString('hi-IN'),
-      },
-    }
-    saveComplaints(updated)
-    if (trackedResult && trackedResult !== 'NOT_FOUND' && trackedResult.token === token) {
-      setTrackedResult(updated[token])
-    }
-  }
-
-  const handleDeleteComplaint = (token: string) => {
-    if (confirm(lang === 'hi' ? 'इस शिकायत को हटाएँ?' : 'Delete this complaint?')) {
-      const copy = { ...complaints }
-      delete copy[token]
-      saveComplaints(copy)
-    }
-  }
-
-  const visibleWorks = showAllWorks ? workDone : workDone.slice(0, 4)
+  // शुरू में सिर्फ 2 विकास कार्य दिखेंगे, बाकी 'More' दबाने पर
+  const visibleWorks = showAllWorks ? workDone : workDone.slice(0, 2)
 
   return (
-    <section id="complaints" className="border-b border-emerald-100 bg-[#F4F7F5] py-10">
-      <div className="mx-auto max-w-6xl px-4 space-y-8">
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-4 sm:p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 mb-1">
-                <ShieldAlert className="size-3.5" />
-                <span>{lang === 'hi' ? '100% गुप्त पहचान सुरक्षा' : '100% Anonymous & Secure'}</span>
-              </div>
-              <h2 className="font-heading text-xl sm:text-2xl font-bold text-slate-900">
-                {lang === 'hi'
-                  ? 'ग्राम समस्या शिकायत एवं लाइव स्टेटस ट्रैकिंग'
-                  : 'Village Grievance & Live Status Tracking'}
-              </h2>
+    <section id="complaint" aria-labelledby="complaint-title" className="mx-auto max-w-6xl px-4 py-14">
+      <SectionHeading id="complaint-title" icon={ClipboardPen} title={c.heading} lead={c.lead} />
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-5">
+        {/* बायाँ हिस्सा (2 कॉलम): शिकायत फॉर्म + टोकन टिकट + लाइव स्टेटस ट्रैकिंग */}
+        <div className="flex flex-col gap-5 lg:col-span-2">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm"
+          >
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="c-name">{c.name}</Label>
+              <Input id="c-name" name="name" required maxLength={100} autoComplete="name" />
             </div>
-
-            <button
-              type="button"
-              onClick={toggleAdmin}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold border transition ${
-                isAdmin
-                  ? 'bg-amber-400 text-slate-950 border-amber-500'
-                  : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-              }`}
-            >
-              {isAdmin ? <Unlock className="size-3.5" /> : <Lock className="size-3.5" />}
-              {isAdmin
-                ? lang === 'hi'
-                  ? 'एडिट बंद करें'
-                  : 'Exit Admin'
-                : lang === 'hi'
-                ? 'एडमिन अपडेट'
-                : 'Admin Update'}
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* बायाँ हिस्सा: नई शिकायत + फोटो अपलोड + टोकन जनरेटर */}
-            <div className="rounded-2xl border border-emerald-100 bg-[#F7FBF8] p-4 sm:p-5">
-              <h3 className="font-bold text-base sm:text-lg text-emerald-950 mb-1">
-                {lang === 'hi' ? '1. नई शिकायत दर्ज करें' : '1. Submit a New Complaint'}
-              </h3>
-              <p className="text-xs text-slate-600 mb-4">
-                {lang === 'hi'
-                  ? 'आपका नाम या मोबाइल नंबर नहीं लिया जाएगा। सबमिट करते ही टोकन नंबर मिलेगा।'
-                  : 'No name or phone required. Receive an instant tracking token upon submission.'}
-              </p>
-
-              <form onSubmit={handleSubmitComplaint} className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      {lang === 'hi' ? 'समस्या का प्रकार' : 'Issue Category'}
-                    </label>
-                    <select
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm outline-none focus:border-emerald-600"
-                    >
-                      <option value="सड़क मरम्मत (Road Repair)">सड़क मरम्मत (Road Repair)</option>
-                      <option value="नाली निर्माण / सफाई (Drainage)">नाली निर्माण / सफाई (Drainage)</option>
-                      <option value="स्ट्रीट लाइट / बिजली (Street Light)">स्ट्रीट लाइट / बिजली</option>
-                      <option value="सरकारी योजना सहायता (Schemes)">सरकारी योजना सहायता</option>
-                      <option value="आपसी विवाद समाधान (Dispute)">आपसी विवाद समाधान</option>
-                      <option value="अन्य समस्या (Other)">अन्य समस्या</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      {lang === 'hi' ? 'वार्ड नंबर / टोला' : 'Ward No. / Area'}
-                    </label>
-                    <input
-                      type="text"
-                      value={ward}
-                      onChange={(e) => setWard(e.target.value)}
-                      placeholder={lang === 'hi' ? 'जैसे: वार्ड 04, मंदिर के पास' : 'e.g. Ward 04'}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm outline-none focus:border-emerald-600"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {lang === 'hi' ? 'समस्या का पूरा विवरण *' : 'Describe the Issue *'}
-                  </label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder={
-                      lang === 'hi'
-                        ? 'अपनी समस्या विस्तार से लिखें ताकि समाधान जल्दी हो सके...'
-                        : 'Write details of your issue...'
-                    }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm outline-none focus:border-emerald-600"
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="c-phone">{c.phone}</Label>
+              <Input
+                id="c-phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                required
+                maxLength={15}
+                autoComplete="tel"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="c-desc">{c.description}</Label>
+              <Textarea
+                id="c-desc"
+                name="description"
+                required
+                minLength={5}
+                maxLength={2000}
+                rows={4}
+                placeholder={c.descriptionPlaceholder}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="c-photo">{c.photo}</Label>
+              <label
+                htmlFor="c-photo"
+                className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-input bg-muted p-3 text-sm text-muted-foreground hover:bg-secondary"
+              >
+                {preview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={preview || '/placeholder.svg'}
+                    alt=""
+                    className="size-14 rounded-md object-cover"
                   />
+                ) : (
+                  <Camera className="size-6 text-primary" aria-hidden="true" />
+                )}
+                <span>{c.photoHint}</span>
+              </label>
+              <input
+                id="c-photo"
+                name="photo"
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  setPreview(f ? URL.createObjectURL(f) : null)
+                }}
+              />
+            </div>
+            <Button type="submit" size="lg" disabled={sending} className="mt-1">
+              {sending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+              {sending ? c.sending : c.submit}
+            </Button>
+
+            {/* शिकायत दर्ज होने के बाद मिलने वाला यूनिक टोकन बॉक्स */}
+            {generatedToken && (
+              <div className="mt-2 rounded-xl border-2 border-dashed border-emerald-600 bg-emerald-50 p-3.5 text-center">
+                <p className="text-xs font-semibold text-emerald-900">
+                  {lang === 'hi'
+                    ? '✅ शिकायत सीधे Admin को भेज दी गई है! आपका टोकन नंबर:'
+                    : '✅ Sent to Admin! Your Tracking Token:'}
+                </p>
+                <div className="my-1.5 flex items-center justify-center gap-2">
+                  <span className="text-xl font-extrabold tracking-wider text-emerald-800">
+                    {generatedToken}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyToken(generatedToken)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800"
+                  >
+                    <Copy className="size-3" /> Copy
+                  </button>
                 </div>
+                <p className="text-[11px] text-slate-600">
+                  {lang === 'hi'
+                    ? 'नीचे स्टेटस बॉक्स में यह नंबर डालकर कभी भी प्रगति देखें।'
+                    : 'Enter this token below anytime to check live status.'}
+                </p>
+              </div>
+            )}
+          </form>
 
-                {/* फोटो अपलोड बॉक्स (Camera या Gallery से) */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {lang === 'hi' ? 'समस्या की फोटो अपलोड करें (वैकल्पिक)' : 'Upload Issue Photo (Optional)'}
-                  </label>
+          {/* टोकन से लाइव स्टेटस चेक करने का बॉक्स (नाम और नंबर यहाँ पूरी तरह गुप्त रहेगा) */}
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-xs">
+            <h4 className="font-heading text-sm font-bold text-emerald-950 mb-1">
+              {lang === 'hi'
+                ? '🔍 अपनी शिकायत की स्थिति (Status) जाँचें'
+                : '🔍 Track Your Complaint Status'}
+            </h4>
+            <p className="text-xs text-muted-foreground mb-3">
+              {lang === 'hi'
+                ? 'टोकन नंबर डालें (आपकी पहचान यहाँ गुप्त रखी गई है)'
+                : 'Enter token number (Your personal details remain private)'}
+            </p>
+            <form onSubmit={handleTrackStatus} className="flex gap-2">
+              <Input
+                value={tokenQuery}
+                onChange={(e) => setTokenQuery(e.target.value)}
+                placeholder="BKG-1234"
+                className="bg-white uppercase font-semibold"
+              />
+              <Button type="submit" disabled={tracking} variant="default">
+                {tracking ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+                <span className="ml-1">{lang === 'hi' ? 'जाँचें' : 'Track'}</span>
+              </Button>
+            </form>
 
-                  {!photo ? (
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-emerald-400 bg-white py-3 px-4 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition">
-                      <Camera className="size-4 text-emerald-700" />
-                      <span>
-                        {lang === 'hi'
-                          ? 'फोटो खींचें या गैलरी से चुनें (Upload Photo)'
-                          : 'Take Photo or Choose from Gallery'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handlePhotoSelect}
-                        className="hidden"
-                      />
-                    </label>
+            {trackedData && trackedData !== 'NOT_FOUND' && (
+              <div className="mt-3 rounded-xl border border-emerald-200 bg-white p-3 text-xs space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900">{tokenQuery.toUpperCase()}</span>
+                  {trackedData.status === 'resolved' || trackedData.resolved ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      <CheckCircle2 className="size-3" />
+                      {lang === 'hi' ? 'समाधान हो गया (Resolved)' : 'Resolved'}
+                    </span>
                   ) : (
-                    <div className="relative w-fit rounded-xl border border-emerald-300 bg-white p-1.5">
-                      <img
-                        src={photo}
-                        alt="Uploaded Preview"
-                        className="h-28 w-44 rounded-lg object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setPhoto('')}
-                        className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-red-600 text-white shadow"
-                        title="Remove Photo"
-                      >
-                        <X className="size-3.5" />
-                      </button>
-                    </div>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      <Clock className="size-3" />
+                      {lang === 'hi' ? 'समीक्षा / कार्य प्रगति पर (Pending)' : 'Pending / In Progress'}
+                    </span>
                   )}
                 </div>
-
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 px-5 text-sm font-semibold text-white hover:bg-emerald-800 transition shadow-sm"
-                >
-                  <Send className="size-4" />
-                  {lang === 'hi' ? 'शिकायत दर्ज करें और टोकन पाएँ' : 'Submit & Get Token'}
-                </button>
-              </form>
-
-              {generatedToken && (
-                <div className="mt-4 rounded-xl border-2 border-dashed border-emerald-600 bg-emerald-50 p-3.5 text-center">
-                  <p className="text-xs font-semibold text-emerald-900">
-                    {lang === 'hi'
-                      ? '✅ शिकायत दर्ज हो गई! आपका टोकन नंबर:'
-                      : '✅ Complaint Registered! Your Token:'}
-                  </p>
-                  <div className="my-1.5 flex items-center justify-center gap-2">
-                    <span className="text-xl font-extrabold tracking-wider text-emerald-800">
-                      {generatedToken}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyToken(generatedToken)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800"
-                    >
-                      <Copy className="size-3" /> Copy
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-slate-600">
-                    {lang === 'hi'
-                      ? 'इस नंबर को नोट कर लें—दाईं तरफ डालकर कभी भी लाइव स्थिति देखें।'
-                      : 'Save this token to check live progress anytime.'}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* दायाँ हिस्सा: टोकन नंबर से लाइव स्टेटस ट्रैक करें */}
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-              <div>
-                <h3 className="font-bold text-base sm:text-lg text-slate-900 mb-1">
-                  {lang === 'hi' ? '2. शिकायत की लाइव स्थिति (Status) देखें' : '2. Track Live Complaint Status'}
-                </h3>
-                <p className="text-xs text-slate-600 mb-4">
-                  {lang === 'hi'
-                    ? 'अपना टोकन नंबर डालें (उदाहरण: BKG-101 या अपना नया टोकन डालें)'
-                    : 'Enter your token number (e.g. BKG-101)'}
+                <p className="text-slate-700">
+                  {trackedData.description.replace(/^\[Token:\s*BKG-\d+\]\s*/i, '')}
                 </p>
-
-                <form onSubmit={handleTrack} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={searchToken}
-                    onChange={(e) => setSearchToken(e.target.value)}
-                    placeholder="BKG-101"
-                    className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold uppercase outline-none focus:border-emerald-600"
-                  />
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition"
-                  >
-                    <Search className="size-4" />
-                    {lang === 'hi' ? 'स्टेटस देखें' : 'Track'}
-                  </button>
-                </form>
-
-                {trackedResult && trackedResult !== 'NOT_FOUND' && (
-                  <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2">
-                    <div className="flex items-center justify-between border-b border-emerald-200/80 pb-2">
-                      <span className="text-xs font-extrabold text-emerald-950">
-                        टोकन: {trackedResult.token}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                        {trackedResult.status.includes('समाधान') ? (
-                          <CheckCircle2 className="size-3" />
-                        ) : (
-                          <Clock className="size-3" />
-                        )}
-                        {trackedResult.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-700">
-                      <strong>श्रेणी:</strong> {trackedResult.category} ({trackedResult.ward})
-                    </p>
-                    <p className="text-xs text-slate-700">
-                      <strong>विवरण:</strong> {trackedResult.description}
-                    </p>
-                    {trackedResult.photo && (
-                      <div className="pt-1">
-                        <img
-                          src={trackedResult.photo}
-                          alt="Complaint Evidence"
-                          className="h-32 w-full max-w-xs rounded-lg border border-emerald-200 object-cover"
-                        />
-                      </div>
-                    )}
-                    <p className="text-[11px] text-slate-500">
-                      अंतिम अपडेट: {trackedResult.date} • पहचान 100% गुप्त
-                    </p>
-                  </div>
-                )}
-
-                {trackedResult === 'NOT_FOUND' && (
-                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
-                    {lang === 'hi'
-                      ? '❌ यह टोकन नंबर नहीं मिला। कृपया सही टोकन डालें (जैसे BKG-101)।'
-                      : '❌ Token not found. Please check your token number.'}
-                  </div>
+                {trackedData.created_at && (
+                  <p className="text-[11px] text-muted-foreground">
+                    {lang === 'hi' ? 'दर्ज तिथि: ' : 'Submitted: '}
+                    {new Date(trackedData.created_at).toLocaleDateString('hi-IN')}
+                  </p>
                 )}
               </div>
+            )}
 
-              {isAdmin && (
-                <div className="mt-5 border-t border-dashed border-amber-400 pt-4">
-                  <h4 className="text-xs font-bold text-amber-900 mb-2.5">
-                    🛠️ एडमिन पैनल: सभी शिकायतों का स्टेटस बदलें
-                  </h4>
-                  <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
-                    {Object.values(complaints)
-                      .reverse()
-                      .map((c) => (
-                        <div
-                          key={c.token}
-                          className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between font-bold text-slate-800">
-                            <span>
-                              {c.token} • {c.ward}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteComplaint(c.token)}
-                              className="text-red-600 hover:text-red-800"
-                              title="Delete"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </button>
-                          </div>
-                          <p className="text-slate-600 line-clamp-2">{c.description}</p>
-                          {c.photo && (
-                            <img
-                              src={c.photo}
-                              alt="Uploaded"
-                              className="h-20 w-32 rounded-md border object-cover"
-                            />
-                          )}
-                          <select
-                            value={c.status}
-                            onChange={(e) => handleStatusChange(c.token, e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-emerald-900"
-                          >
-                            <option value="शिकायत दर्ज हो गई है (समीक्षा में)">
-                              शिकायत दर्ज हो गई है (समीक्षा में)
-                            </option>
-                            <option value="जाँच चल रही है">जाँच चल रही है</option>
-                            <option value="कार्य प्रगति पर है">कार्य प्रगति पर है</option>
-                            <option value="समाधान हो गया">समाधान हो गया</option>
-                          </select>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            {trackedData === 'NOT_FOUND' && (
+              <p className="mt-3 rounded-lg bg-red-50 p-2.5 text-xs font-medium text-red-700 border border-red-200">
+                {lang === 'hi'
+                  ? '❌ यह टोकन नंबर नहीं मिला। कृपया सही टोकन डालें।'
+                  : '❌ Token not found. Please verify your token.'}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* नीचे: पूर्ण हुए विकास कार्य (4 आइटम के बाद 'More' बटन के साथ) */}
-        {workDone && workDone.length > 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
-            <h3 className="font-heading text-lg sm:text-xl font-bold text-slate-900 mb-4">
-              {lang === 'hi'
-                ? '✅ समाधान व पूर्ण हुए ग्राम कार्य (Completed Works)'
-                : '✅ Resolved & Completed Village Works'}
-            </h3>
+        {/* दायाँ हिस्सा (3 कॉलम): Before & After विकास कार्य (2 आइटम के बाद 'More' बटन) */}
+        <div className="flex flex-col gap-4 lg:col-span-3">
+          <h3 className="font-heading text-xl font-bold text-foreground">{c.workHeading}</h3>
+          {workDone.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">
+              {c.noWork}
+            </p>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-4">
+                {visibleWorks.map((w) => (
+                  <li key={w.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                    <div className="grid grid-cols-2">
+                      <BeforeAfter url={w.before_url} label={c.before} tone="before" />
+                      <BeforeAfter url={w.after_url} label={c.after} tone="after" />
+                    </div>
+                    <p className="p-3 font-medium text-foreground">{pick(w, 'title')}</p>
+                  </li>
+                ))}
+              </ul>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {visibleWorks.map((item, idx) => (
-                <div
-                  key={item.id ?? idx}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAF9] p-3 shadow-2xs"
+              {workDone.length > 2 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllWorks(!showAllWorks)}
+                  className="mt-1 w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-600 bg-emerald-50 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
                 >
-                  {(item.after_url || item.before_url) && (
-                    <img
-                      src={String(item.after_url || item.before_url)}
-                      alt={String(item.title_hi || 'Work')}
-                      className="h-32 w-full rounded-lg object-cover mb-2.5"
-                    />
-                  )}
-                  <h4 className="font-bold text-sm text-slate-900 line-clamp-2">
-                    {lang === 'hi'
-                      ? String(item.title_hi || item.title_en || 'विकास कार्य')
-                      : String(item.title_en || item.title_hi || 'Development Work')}
-                  </h4>
-                  {(item.description_hi || item.description_en) && (
-                    <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                  {showAllWorks ? (
+                    <>
+                      <ChevronUp className="size-4" />
+                      {lang === 'hi' ? 'कम कार्य दिखाएँ (Show Less)' : 'Show Less'}
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="size-4" />
                       {lang === 'hi'
-                        ? String(item.description_hi || '')
-                        : String(item.description_en || '')}
-                    </p>
+                        ? `और पूर्ण कार्य देखें (+${workDone.length - 2} More)`
+                        : `View More Works (+${workDone.length - 2} More)`}
+                    </>
                   )}
-                </div>
-              ))}
-            </div>
-
-            {workDone.length > 4 && (
-              <button
-                type="button"
-                onClick={() => setShowAllWorks(!showAllWorks)}
-                className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-600 bg-emerald-50 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
-              >
-                {showAllWorks ? (
-                  <>
-                    <ChevronUp className="size-4" />
-                    {lang === 'hi' ? 'कम कार्य दिखाएँ (Show Less)' : 'Show Less'}
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="size-4" />
-                    {lang === 'hi'
-                      ? `और पूर्ण कार्य देखें (+${workDone.length - 4} More)`
-                      : `View More Works (+${workDone.length - 4} More)`}
-                  </>
-                )}
-              </button>
-            )}
-          </div>
-        )}
+                </button>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </section>
+  )
+}
+
+function BeforeAfter({
+  url,
+  label,
+  tone,
+}: {
+  url: string | null
+  label: string
+  tone: 'before' | 'after'
+}) {
+  return (
+    <figure className="relative aspect-[4/3] bg-muted">
+      {isMediaUrl(url) && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={url || '/placeholder.svg'}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      )}
+      <figcaption
+        className={
+          tone === 'before'
+            ? 'absolute left-2 top-2 rounded bg-foreground/80 px-2 py-0.5 text-xs font-semibold text-background'
+            : 'absolute left-2 top-2 rounded bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground'
+        }
+      >
+        {label}
+      </figcaption>
+    </figure>
   )
 }
