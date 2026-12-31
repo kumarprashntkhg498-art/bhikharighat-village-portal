@@ -1,14 +1,15 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Phone, MessageCircle, UserPlus, Edit2, Trash2, Lock, Unlock, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react'
+import { Phone, MessageCircle, UserPlus, Edit2, Trash2, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react'
 import { useLang } from '@/components/lang-provider'
 
 interface Member {
   id: string
   roleHi: string
   roleEn: string
-  name: string
+  nameHi: string
+  nameEn: string
   ward: string
   phone: string
   photo: string
@@ -17,38 +18,52 @@ interface Member {
 const DEFAULT_MEMBERS: Member[] = [
   {
     id: '1',
-    roleHi: 'वर्तमान मुखिया',
-    roleEn: 'Current Mukhiya',
-    name: 'मुखिया जी का नाम (एडिट करें)',
+    roleHi: 'वर्तमान ग्राम मुखिया',
+    roleEn: 'Current Gram Mukhiya',
+    nameHi: 'श्री बिहारी सदा',
+    nameEn: 'Shri Bihari Sada',
     ward: 'ग्राम पंचायत भिखारीघाट',
-    phone: '9876543210',
+    phone: '',
     photo: '',
   },
   {
     id: '2',
     roleHi: 'वर्तमान पंचायत समिति सदस्य',
     roleEn: 'Current Panchayat Samiti',
-    name: 'समिति सदस्य का नाम (एडिट करें)',
-    ward: 'क्षेत्र संख्या - 01',
-    phone: '9876543211',
+    nameHi: 'श्रीमती ललिता देवी',
+    nameEn: 'Smt. Lalita Devi',
+    ward: 'ग्राम पंचायत भिखारीघाट',
+    phone: '',
     photo: '',
   },
   {
     id: '3',
-    roleHi: 'वर्तमान सरपंच',
-    roleEn: 'Current Sarpanch',
-    name: 'सरपंच जी का नाम (एडिट करें)',
+    roleHi: 'वर्तमान ग्राम कचहरी सरपंच',
+    roleEn: 'Current Gram Sarpanch',
+    nameHi: 'श्री आशुतोष कुमार',
+    nameEn: 'Shri Ashutosh Kumar',
     ward: 'ग्राम कचहरी भिखारीघाट',
-    phone: '9876543212',
+    phone: '',
     photo: '',
   },
   {
     id: '4',
-    roleHi: 'उप-मुखिया / वार्ड सदस्य',
-    roleEn: 'Up-Mukhiya / Ward Member',
-    name: 'प्रतिनिधि का नाम (एडिट करें)',
-    ward: 'वार्ड संख्या - 04',
-    phone: '9876543213',
+    roleHi: 'वार्ड सदस्य — वार्ड नं. 01',
+    roleEn: 'Ward Member — Ward 01',
+    nameHi: 'अनीता देवी',
+    nameEn: 'Anita Devi',
+    ward: 'वार्ड नं. 01',
+    phone: '',
+    photo: '',
+  },
+  {
+    id: '5',
+    roleHi: 'वार्ड सदस्य — वार्ड नं. 02',
+    roleEn: 'Ward Member — Ward 02',
+    nameHi: 'प्रमिला देवी',
+    nameEn: 'Pramila Devi',
+    ward: 'वार्ड नं. 02',
+    phone: '',
     photo: '',
   },
 ]
@@ -62,7 +77,7 @@ export function OfficialMembersSection() {
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   useEffect(() => {
-    const saved = localStorage.getItem('bkg_official_members')
+    const saved = localStorage.getItem('bkg_official_members_v2')
     if (saved) {
       try {
         setMembers(JSON.parse(saved))
@@ -70,28 +85,15 @@ export function OfficialMembersSection() {
         console.error(e)
       }
     }
+    // सिर्फ तभी दिखेगा जब आप /admin से लॉगिन हों या ?admin=1 से खोलें
+    if (sessionStorage.getItem('bkg_admin_unlocked') === 'true') {
+      setIsAdmin(true)
+    }
   }, [])
 
   const saveToStorage = (updated: Member[]) => {
     setMembers(updated)
-    localStorage.setItem('bkg_official_members', JSON.stringify(updated))
-  }
-
-  const handleAdminToggle = () => {
-    if (!isAdmin) {
-      const pass = prompt(
-        lang === 'hi'
-          ? 'एडमिन एडिट पासवर्ड डालें (डिफ़ॉल्ट: 1234):'
-          : 'Enter Admin Edit Password (Default: 1234):'
-      )
-      if (pass === '1234') {
-        setIsAdmin(true)
-      } else if (pass !== null) {
-        alert(lang === 'hi' ? 'गलत पासवर्ड!' : 'Wrong Password!')
-      }
-    } else {
-      setIsAdmin(false)
-    }
+    localStorage.setItem('bkg_official_members_v2', JSON.stringify(updated))
   }
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,7 +111,8 @@ export function OfficialMembersSection() {
       id: Date.now().toString(),
       roleHi: 'वार्ड सदस्य',
       roleEn: 'Ward Member',
-      name: '',
+      nameHi: '',
+      nameEn: '',
       ward: 'वार्ड नं. ',
       phone: '',
       photo: '',
@@ -124,7 +127,7 @@ export function OfficialMembersSection() {
 
   const handleSaveMember = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!editingMember || !editingMember.name.trim()) return
+    if (!editingMember || !editingMember.nameHi.trim()) return
 
     const exists = members.some((m) => m.id === editingMember.id)
     const updated = exists
@@ -145,22 +148,23 @@ export function OfficialMembersSection() {
   const visibleMembers = showAll ? members : members.slice(0, 3)
 
   return (
-    <section id="official-members" className="mx-auto max-w-6xl px-4 py-8">
-      <div className="rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 mb-1">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              {lang === 'hi' ? 'ग्राम पंचायत प्रतिनिधि' : 'Panchayat Representatives'}
+    <section id="official-members" className="border-t border-emerald-100 bg-[#F4F7F5] py-10">
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="rounded-2xl border border-emerald-100 bg-white p-4 sm:p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 mb-1">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                {lang === 'hi' ? 'ग्राम पंचायत प्रतिनिधि' : 'Panchayat Representatives'}
+              </div>
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-slate-900">
+                {lang === 'hi'
+                  ? 'आधिकारिक ग्राम सदस्य (Official Village Members)'
+                  : 'Official Village Members'}
+              </h2>
             </div>
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-slate-900">
-              {lang === 'hi'
-                ? 'आधिकारिक ग्राम सदस्य (Official Village Members)'
-                : 'Official Village Members'}
-            </h2>
-          </div>
 
-          <div className="flex items-center gap-2">
+            {/* पब्लिक को कोई बटन नहीं दिखेगा, सिर्फ एडमिन लॉगिन के बाद दिखेगा */}
             {isAdmin && (
               <button
                 type="button"
@@ -171,124 +175,116 @@ export function OfficialMembersSection() {
                 {lang === 'hi' ? 'सदस्य जोड़ें' : 'Add Member'}
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={handleAdminToggle}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold border transition ${
-                isAdmin
-                  ? 'bg-amber-400 text-slate-950 border-amber-500'
-                  : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-              }`}
-            >
-              {isAdmin ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-              {isAdmin
-                ? lang === 'hi'
-                  ? 'एडिट बंद करें'
-                  : 'Exit Edit'
-                : lang === 'hi'
-                ? 'एडमिन एडिट'
-                : 'Admin Edit'}
-            </button>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {visibleMembers.map((member) => (
-            <div
-              key={member.id}
-              className="relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F8FAF9] p-4 shadow-sm hover:border-emerald-300 transition"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-emerald-600/30 bg-emerald-100 flex items-center justify-center">
-                  {member.photo ? (
-                    <img
-                      src={member.photo}
-                      alt={member.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-xl font-bold text-emerald-800">
-                      {member.name.charAt(0) || 'भ'}
-                    </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {visibleMembers.map((member) => {
+              const cleanPhone = member.phone.replace(/\D/g, '')
+              return (
+                <div
+                  key={member.id}
+                  className="relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F8FAF9] p-4 shadow-sm hover:border-emerald-300 transition"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-emerald-600/30 bg-emerald-100 flex items-center justify-center">
+                      {member.photo ? (
+                        <img
+                          src={member.photo}
+                          alt={member.nameHi}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xl font-bold text-emerald-800">
+                          {member.nameHi.charAt(0) || 'भ'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-block rounded-md bg-emerald-700/10 px-2 py-0.5 text-[11px] font-bold text-emerald-800 mb-1">
+                        {lang === 'hi' ? member.roleHi : member.roleEn}
+                      </span>
+                      <h3 className="truncate text-base font-bold text-slate-900">
+                        {lang === 'hi' ? member.nameHi : member.nameEn || member.nameHi}
+                      </h3>
+                      <p className="truncate text-xs text-slate-500">{member.ward}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-2 pt-3 border-t border-slate-200/80">
+                    {cleanPhone ? (
+                      <>
+                        <a
+                          href={`tel:${cleanPhone}`}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 px-3 text-xs font-semibold text-white hover:bg-emerald-800 transition"
+                        >
+                          <Phone className="w-3.5 h-3.5" />
+                          {lang === 'hi' ? 'कॉल करें' : 'Call'}
+                        </a>
+                        <a
+                          href={`https://wa.me{cleanPhone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-700 bg-white py-2 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          WhatsApp
+                        </a>
+                      </>
+                    ) : (
+                      <div className="w-full text-center text-xs text-slate-400 py-1">
+                        {lang === 'hi' ? 'संपर्क नंबर जल्द अपडेट होगा' : 'Contact number coming soon'}
+                      </div>
+                    )}
+                  </div>
+
+                  {isAdmin && (
+                    <div className="mt-2.5 flex justify-end gap-2 pt-2 border-t border-dashed border-amber-300">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(member)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-700"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                        {lang === 'hi' ? 'एडिट / फोटो' : 'Edit'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(member.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        {lang === 'hi' ? 'हटाएँ' : 'Delete'}
+                      </button>
+                    </div>
                   )}
                 </div>
+              )
+            })}
+          </div>
 
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-md bg-emerald-700/10 px-2 py-0.5 text-[11px] font-bold text-emerald-800 mb-1">
-                    {lang === 'hi' ? member.roleHi : member.roleEn}
-                  </span>
-                  <h3 className="truncate text-base font-bold text-slate-900">
-                    {member.name}
-                  </h3>
-                  <p className="truncate text-xs text-slate-500">{member.ward}</p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center gap-2 pt-3 border-t border-slate-200/80">
-                <a
-                  href={`tel:${member.phone}`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 px-3 text-xs font-semibold text-white hover:bg-emerald-800 transition"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  {lang === 'hi' ? 'कॉल करें' : 'Call'}
-                </a>
-                <a
-                  href={`https://wa.me{member.phone.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-700 bg-white py-2 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  WhatsApp
-                </a>
-              </div>
-
-              {isAdmin && (
-                <div className="mt-2.5 flex justify-end gap-2 pt-2 border-t border-dashed border-amber-300">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(member)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-700"
-                  >
-                    <Edit2 className="w-3 h-3" />
-                    {lang === 'hi' ? 'एडिट / फोटो' : 'Edit'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(member.id)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                    {lang === 'hi' ? 'हटाएँ' : 'Delete'}
-                  </button>
-                </div>
+          {members.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAll(!showAll)}
+              className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-600 bg-emerald-50/70 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+            >
+              {showAll ? (
+                <>
+                  <ChevronUp className="w-4 h-4" />
+                  {lang === 'hi' ? 'कम सदस्य दिखाएँ (Show Less)' : 'Show Less'}
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="w-4 h-4" />
+                  {lang === 'hi'
+                    ? `सभी ग्राम सदस्य देखें (+${members.length - 3} More)`
+                    : `View All Members (+${members.length - 3} More)`}
+                </>
               )}
-            </div>
-          ))}
+            </button>
+          )}
         </div>
-
-        {members.length > 3 && (
-          <button
-            type="button"
-            onClick={() => setShowAll(!showAll)}
-            className="mt-4 w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-600 bg-emerald-50/70 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
-          >
-            {showAll ? (
-              <>
-                <ChevronUp className="w-4 h-4" />
-                {lang === 'hi' ? 'कम सदस्य दिखाएँ (Show Less)' : 'Show Less'}
-              </>
-            ) : (
-              <>
-                <ChevronDown className="w-4 h-4" />
-                {lang === 'hi'
-                  ? `सभी ग्राम सदस्य देखें (+${members.length - 3} More)`
-                  : `View All Members (+${members.length - 3} More)`}
-              </>
-            )}
-          </button>
-        )}
       </div>
 
       {isModalOpen && editingMember && (
@@ -302,53 +298,52 @@ export function OfficialMembersSection() {
             </h3>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                पद चुनें या लिखें (हिंदी)
-              </label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">पद (हिंदी में)</label>
               <input
                 type="text"
                 required
                 value={editingMember.roleHi}
                 onChange={(e) => setEditingMember({ ...editingMember, roleHi: e.target.value })}
-                placeholder="जैसे: वर्तमान मुखिया / पंचायत समिति"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                पूरा नाम (Name)
-              </label>
-              <input
-                type="text"
-                required
-                value={editingMember.name}
-                onChange={(e) => setEditingMember({ ...editingMember, name: e.target.value })}
-                placeholder="प्रतिनिधि का नाम लिखें"
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  वार्ड / क्षेत्र
-                </label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">नाम (हिंदी में)</label>
                 <input
                   type="text"
-                  value={editingMember.ward}
-                  onChange={(e) => setEditingMember({ ...editingMember, ward: e.target.value })}
-                  placeholder="जैसे: वार्ड नं. 04"
+                  required
+                  value={editingMember.nameHi}
+                  onChange={(e) => setEditingMember({ ...editingMember, nameHi: e.target.value })}
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  मोबाइल नंबर
-                </label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Name (English)</label>
+                <input
+                  type="text"
+                  value={editingMember.nameEn}
+                  onChange={(e) => setEditingMember({ ...editingMember, nameEn: e.target.value })}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">वार्ड / क्षेत्र</label>
+                <input
+                  type="text"
+                  value={editingMember.ward}
+                  onChange={(e) => setEditingMember({ ...editingMember, ward: e.target.value })}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">मोबाइल नंबर</label>
                 <input
                   type="tel"
-                  required
                   value={editingMember.phone}
                   onChange={(e) => setEditingMember({ ...editingMember, phone: e.target.value })}
                   placeholder="10 अंकों का नंबर"
@@ -358,9 +353,7 @@ export function OfficialMembersSection() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                फोटो चुनें (Gallery से अपलोड करें)
-              </label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">फोटो चुनें (Gallery से अपलोड करें)</label>
               <input
                 type="file"
                 accept="image/*"
