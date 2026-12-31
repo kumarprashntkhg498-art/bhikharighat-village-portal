@@ -6,9 +6,10 @@ import { useLang } from '@/components/lang-provider'
 
 export function SiteFooter() {
   const { t, lang } = useLang()
-  const [showPhotoCard, setShowPhotoCard] = useState(false)
+  // true रखने से पहले गाँव की फोटो + मैप की जानकारी दिखेगी, बटन दबाने पर लाइव मैप खुलेगा
+  const [showPhotoCard, setShowPhotoCard] = useState(true)
 
-  // यहाँ आप अपने गाँव की किसी भी अपलोड की हुई फोटो का लिंक डाल सकते हैं (अभी सुंदर हरियाली/गाँव की डिफ़ॉल्ट फोटो लगी है)
+  // आप चाहें तो यहाँ अपने गाँव की किसी भी अपलोड की हुई फोटो का लिंक डाल सकते हैं
   const villageBannerImg =
     'https://unsplash.com'
 
@@ -45,7 +46,6 @@ export function SiteFooter() {
                 : '📍 Bhikharighat Village Live Map & Route'}
             </h2>
 
-            {/* नक्शा या गाँव की फोटो कार्ड बदलने का बटन */}
             <button
               type="button"
               onClick={() => setShowPhotoCard(!showPhotoCard)}
@@ -68,7 +68,6 @@ export function SiteFooter() {
           </p>
 
           {!showPhotoCard ? (
-            /* 1. असली वर्किंग Google Map */
             <div className="overflow-hidden rounded-xl border shadow-sm mb-4">
               <iframe
                 title="Bhikharighat Village Map"
@@ -82,7 +81,6 @@ export function SiteFooter() {
               />
             </div>
           ) : (
-            /* 2. गाँव की फोटो जिसके ऊपर मैप के बारे में लिखा है */
             <a
               href={liveGpsUrl}
               target="_blank"
@@ -94,19 +92,19 @@ export function SiteFooter() {
                 alt="Apna Bhikharighat Village"
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col justify-end p-5 text-white">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent flex flex-col justify-end p-5 text-white">
                 <span className="inline-block w-fit rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold mb-2">
                   📍 ग्राम पंचायत भिखारीघाट, खगड़िया (बिहार)
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold mb-1">
                   {lang === 'hi'
-                    ? 'हमारे गाँव भिखारीघाट में आपका स्वागत है'
-                    : 'Welcome to Our Village Bhikharighat'}
+                    ? 'भिखारीघाट लाइव मैप एवं GPS नेविगेशन'
+                    : 'Bhikharighat Live Map & GPS Navigation'}
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-200">
                   {lang === 'hi'
-                    ? 'कहीं से भी अपनी लाइव लोकेशन से गाँव तक का सही रास्ता (Turn-by-Turn GPS) देखने के लिए इस फोटो पर क्लिक करें।'
-                    : 'Click anywhere on this photo to start live GPS navigation from your location to our village.'}
+                    ? 'आप देश या राज्य के किसी भी कोने में हों—इस फोटो या नीचे दिए बटन पर क्लिक करके अपनी लोकेशन से सीधे गाँव तक का लाइव रास्ता ट्रैक करें।'
+                    : 'Wherever you are, tap this photo or the button below to track live turn-by-turn GPS directions to our village.'}
                 </p>
               </div>
             </a>
