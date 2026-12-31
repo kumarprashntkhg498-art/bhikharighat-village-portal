@@ -5,97 +5,71 @@ import { Phone, MessageCircle, ChevronDown, ChevronUp, ShieldCheck } from 'lucid
 import { useLang } from '@/components/lang-provider'
 import { createClient } from '@/lib/supabase/client'
 
-export interface OfficialMember {
+interface OfficialMember {
   id: string
-  roleHi: string
-  roleEn: string
-  nameHi: string
-  nameEn: string
-  ward: string
-  phone: string
-  photo: string
+  subject_hi: string
+  subject_en: string
+  title_hi: string
+  title_en: string
+  url?: string | null
+  cover_url?: string | null
+  sort?: number
 }
 
-export const DEFAULT_OFFICIAL_MEMBERS: OfficialMember[] = [
+const FALLBACK_MEMBERS: OfficialMember[] = [
   {
     id: '1',
-    roleHi: 'वर्तमान ग्राम मुखिया',
-    roleEn: 'Current Gram Mukhiya',
-    nameHi: 'श्री बिहारी सदा',
-    nameEn: 'Shri Bihari Sada',
-    ward: 'ग्राम पंचायत भिखारीघाट',
-    phone: '',
-    photo: '',
+    subject_hi: 'वर्तमान ग्राम मुखिया',
+    subject_en: 'Current Gram Mukhiya',
+    title_hi: 'श्री बिहारी सदा',
+    title_en: 'Shri Bihari Sada',
+    url: '',
+    cover_url: '',
   },
   {
     id: '2',
-    roleHi: 'वर्तमान पंचायत समिति सदस्य',
-    roleEn: 'Current Panchayat Samiti',
-    nameHi: 'श्रीमती ललिता देवी',
-    nameEn: 'Smt. Lalita Devi',
-    ward: 'ग्राम पंचायत भिखारीघाट',
-    phone: '',
-    photo: '',
+    subject_hi: 'वर्तमान पंचायत समिति सदस्य',
+    subject_en: 'Current Panchayat Samiti',
+    title_hi: 'श्रीमती ललिता देवी',
+    title_en: 'Smt. Lalita Devi',
+    url: '',
+    cover_url: '',
   },
   {
     id: '3',
-    roleHi: 'वर्तमान ग्राम कचहरी सरपंच',
-    roleEn: 'Current Gram Sarpanch',
-    nameHi: 'श्री आशुतोष कुमार',
-    nameEn: 'Shri Ashutosh Kumar',
-    ward: 'ग्राम कचहरी भिखारीघाट',
-    phone: '',
-    photo: '',
-  },
-  {
-    id: '4',
-    roleHi: 'वार्ड सदस्य — वार्ड नं. 01',
-    roleEn: 'Ward Member — Ward 01',
-    nameHi: 'अनीता देवी',
-    nameEn: 'Anita Devi',
-    ward: 'वार्ड नं. 01',
-    phone: '',
-    photo: '',
-  },
-  {
-    id: '5',
-    roleHi: 'वार्ड सदस्य — वार्ड नं. 02',
-    roleEn: 'Ward Member — Ward 02',
-    nameHi: 'प्रमिला देवी',
-    nameEn: 'Pramila Devi',
-    ward: 'वार्ड नं. 02',
-    phone: '',
-    photo: '',
+    subject_hi: 'वर्तमान ग्राम कचहरी सरपंच',
+    subject_en: 'Current Gram Sarpanch',
+    title_hi: 'श्री आशुतोष कुमार',
+    title_en: 'Shri Ashutosh Kumar',
+    url: '',
+    cover_url: '',
   },
 ]
 
 export function OfficialMembersSection() {
   const { lang } = useLang()
-  const [members, setMembers] = useState<OfficialMember[]>(DEFAULT_OFFICIAL_MEMBERS)
+  const [members, setMembers] = useState<OfficialMember[]>(FALLBACK_MEMBERS)
   const [showAll, setShowAll] = useState(false)
 
   useEffect(() => {
-    // Supabase की settings टेबल से पब्लिक डेटा लोड करें ताकि सभी गाँव वालों को दिखे
-    async function loadMembers() {
+    async function fetchOfficialMembers() {
       try {
         const supabase = createClient()
+        // सिर्फ class_num = 99 वाले Official Members ही लोड होंगे (Team से बिल्कुल अलग)
         const { data } = await supabase
-          .from('settings')
-          .select('value')
-          .eq('key', 'official_village_members')
-          .maybeSingle()
+          .from('books')
+          .select('*')
+          .eq('class_num', 99)
+          .order('sort', { ascending: true })
 
-        if (data?.value) {
-          const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setMembers(parsed)
-          }
+        if (data && data.length > 0) {
+          setMembers(data as OfficialMember[])
         }
       } catch (e) {
         console.error(e)
       }
     }
-    loadMembers()
+    fetchOfficialMembers()
   }, [])
 
   const visibleMembers = showAll ? members : members.slice(0, 3)
@@ -118,7 +92,9 @@ export function OfficialMembersSection() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {visibleMembers.map((member) => {
-              const cleanPhone = (member.phone || '').replace(/\D/g, '')
+              const cleanPhone = (member.url || '').replace(/\D/g, '')
+              const whatsappUrl = 'https://' + 'wa.' + 'me/91' + cleanPhone
+
               return (
                 <div
                   key={member.id}
@@ -126,27 +102,29 @@ export function OfficialMembersSection() {
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-emerald-600/30 bg-emerald-100 flex items-center justify-center">
-                      {member.photo ? (
+                      {member.cover_url ? (
                         <img
-                          src={member.photo}
-                          alt={member.nameHi}
+                          src={member.cover_url}
+                          alt={member.title_hi}
                           className="h-full w-full object-cover"
                         />
                       ) : (
                         <span className="text-xl font-bold text-emerald-800">
-                          {member.nameHi.charAt(0) || 'भ'}
+                          {(member.title_hi || 'भ').charAt(0)}
                         </span>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <span className="inline-block rounded-md bg-emerald-700/10 px-2 py-0.5 text-[11px] font-bold text-emerald-800 mb-1">
-                        {lang === 'hi' ? member.roleHi : member.roleEn}
+                        {lang === 'hi' ? member.subject_hi : member.subject_en || member.subject_hi}
                       </span>
                       <h3 className="truncate text-base font-bold text-slate-900">
-                        {lang === 'hi' ? member.nameHi : member.nameEn || member.nameHi}
+                        {lang === 'hi' ? member.title_hi : member.title_en || member.title_hi}
                       </h3>
-                      <p className="truncate text-xs text-slate-500">{member.ward}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {lang === 'hi' ? 'ग्राम पंचायत भिखारीघाट' : 'Gram Panchayat Bhikharighat'}
+                      </p>
                     </div>
                   </div>
 
@@ -161,7 +139,7 @@ export function OfficialMembersSection() {
                           {lang === 'hi' ? 'कॉल करें' : 'Call'}
                         </a>
                         <a
-                          href={`https://wa.me{cleanPhone}`}
+                          href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-700 bg-white py-2 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition"
@@ -207,4 +185,3 @@ export function OfficialMembersSection() {
     </section>
   )
 }
-
