@@ -105,7 +105,7 @@ export function AdminDashboard({ email }: { email: string }) {
                 summary={(r) =>
                   Number(r.class_num) === 9
                     ? { primary: `${r.title_hi} (${r.title_en})`, secondary: `PDF: ${r.url}` }
-                    : { primary: `[Class ${r.class_num}] ${r.title_en}`, secondary: 'Student Book' }
+                    : { primary: `[Class ${r.class_num}] ${r.title_en}`, secondary: 'Library / Other Item' }
                 }
                 fields={[
                   { key: 'title_hi', label: 'PDF Title (Hindi - जैसे: 2025-26 विकास कार्य रिपोर्ट)', type: 'text', required: true },
@@ -236,11 +236,7 @@ export function AdminDashboard({ email }: { email: string }) {
             folder="team"
             order={[{ column: 'sort' }]}
             defaults={{ sort: 100 }}
-            summary={(r) =>
-              Number(r.sort) >= 200
-                ? { primary: `[Official Member] ${r.name_hi}`, secondary: `${r.role_hi} · ${r.phone || 'No Phone'}` }
-                : { primary: String(r.name_en), secondary: `${r.role_en} · ${r.phone}` }
-            }
+            summary={(r) => ({ primary: String(r.name_en), secondary: `${r.role_en} · ${r.phone}` })}
             fields={[
               { key: 'photo_url', label: 'Photo', type: 'image', wide: true },
               { key: 'name_hi', label: 'Name (Hindi)', type: 'text', required: true },
@@ -248,12 +244,12 @@ export function AdminDashboard({ email }: { email: string }) {
               { key: 'role_hi', label: 'Role (Hindi)', type: 'text', required: true },
               { key: 'role_en', label: 'Role (English)', type: 'text', required: true },
               { key: 'phone', label: 'Phone', type: 'text' },
-              { key: 'sort', label: 'Sort order (Team के लिए 1 से 199 रखें)', type: 'number' },
+              { key: 'sort', label: 'Sort order', type: 'number' },
             ]}
           />
         )}
 
-                {tab === 'official' && (
+        {tab === 'official' && (
           <CrudSection
             table="books"
             title="Official Village Members (मुखिया, पंचायत समिति, सरपंच व वार्ड सदस्य)"
@@ -279,3 +275,7 @@ export function AdminDashboard({ email }: { email: string }) {
             ]}
           />
         )}
+      </main>
+    </div>
+  )
+}
