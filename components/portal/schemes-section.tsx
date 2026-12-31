@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ExternalLink, Landmark, MessageCircle, Phone, Search } from 'lucide-react'
+import { ExternalLink, Landmark, MessageCircle, Phone, Search, ChevronDown, ChevronUp } from 'lucide-react'
 import { useLang } from '@/components/lang-provider'
 import { Input } from '@/components/ui/input'
 import { telHref, whatsappHref } from '@/lib/i18n'
@@ -12,10 +12,11 @@ import type { Scheme, Settings } from '@/lib/types'
 const CATS = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 export function SchemesSection({ schemes, settings }: { schemes: Scheme[]; settings: Settings }) {
-  const { t, pick } = useLang()
+  const { t, pick, lang } = useLang()
   const s = t.schemes
   const [cat, setCat] = useState(0)
   const [query, setQuery] = useState('')
+  const [showAll, setShowAll] = useState(false)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -26,11 +27,15 @@ export function SchemesSection({ schemes, settings }: { schemes: Scheme[]; setti
     })
   }, [schemes, cat, query])
 
+  // शुरू में सिर्फ 4 योजनाएँ दिखेंगी (सर्च करने या 'More' दबाने पर सभी दिखेंगी)
+  const isSearching = query.trim().length > 0
+  const visibleSchemes = showAll || isSearching ? filtered : filtered.slice(0, 4)
+
   const cafeName = pick(settings, 'cafe_name')
 
   return (
     <section id="schemes" aria-labelledby="schemes-title" className="border-y border-border bg-secondary/50">
-      <div className="mx-auto max-w-6xl px-4 py-16">
+      <div className="mx-auto max-w-6xl px-4 py-14">
         <SectionHeading id="schemes-title" icon={Landmark} title={s.heading} lead={s.lead} />
 
         <div className="mt-8 flex flex-col gap-4 rounded-xl bg-primary p-5 text-primary-foreground md:flex-row md:items-center md:justify-between">
@@ -81,7 +86,10 @@ export function SchemesSection({ schemes, settings }: { schemes: Scheme[]; setti
                 role="tab"
                 type="button"
                 aria-selected={cat === c}
-                onClick={() => setCat(c)}
+                onClick={() => {
+                  setCat(c)
+                  setShowAll(false)
+                }}
                 className={cn(
                   'flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors',
                   cat === c
@@ -112,24 +120,49 @@ export function SchemesSection({ schemes, settings }: { schemes: Scheme[]; setti
             {s.empty}
           </p>
         ) : (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((sc) => (
-              <li key={sc.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary">{s.categories[sc.category]}</p>
-                <h3 className="font-heading text-lg font-bold leading-snug text-foreground">{pick(sc, 'name')}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{pick(sc, 'desc')}</p>
-                <a
-                  href={sc.apply_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-auto flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
-                  {s.apply}
-                  <ExternalLink className="size-4" aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {visibleSchemes.map((sc) => (
+                <li key={sc.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-2xs">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">{s.categories[sc.category]}</p>
+                  <h3 className="font-heading text-base font-bold leading-snug text-foreground">{pick(sc, 'name')}</h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground line-clamp-3">{pick(sc, 'desc')}</p>
+                  <a
+                    href={sc.apply_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto flex items-center justify-center gap-2 rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                  >
+                    {s.apply}
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            {/* 4 योजनाओं के बाद 'More' / 'Show Less' बटन */}
+            {!isSearching && filtered.length > 4 && (
+              <button
+                type="button"
+                onClick={() => setShowAll(!showAll)}
+                className="mt-6 w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-600 bg-emerald-50 py-3 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+              >
+                {showAll ? (
+                  <>
+                    <ChevronUp className="size-4" />
+                    {lang === 'hi' ? 'कम योजनाएँ दिखाएँ (Show Less)' : 'Show Less Schemes'}
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="size-4" />
+                    {lang === 'hi'
+                      ? `और सभी सरकारी योजनाएँ देखें (+${filtered.length - 4} More)`
+                      : `View All Government Schemes (+${filtered.length - 4} More)`}
+                  </>
+                )}
+              </button>
+            )}
+          </>
         )}
       </div>
     </section>
