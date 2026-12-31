@@ -253,30 +253,29 @@ export function AdminDashboard({ email }: { email: string }) {
           />
         )}
 
-        {tab === 'official' && (
+                {tab === 'official' && (
           <CrudSection
-            table="team_members"
+            table="books"
             title="Official Village Members (मुखिया, पंचायत समिति, सरपंच व वार्ड सदस्य)"
             folder="team"
             order={[{ column: 'sort' }]}
-            defaults={{ sort: 201 }}
+            defaults={{ class_num: 99, kind: 'book', url: '', sort: 1 }}
             summary={(r) =>
-              Number(r.sort) >= 200
-                ? { primary: `${r.name_hi} (${r.role_hi})`, secondary: `Contact: ${r.phone || 'Not Added'} · Order: ${r.sort}` }
-                : { primary: `[Team AgriWithPrashant] ${r.name_en}`, secondary: 'Team Section Member' }
+              Number(r.class_num) === 99
+                ? {
+                    primary: `${r.title_hi} (${r.subject_hi})`,
+                    secondary: `Contact: ${r.url || 'Not Added'} · Order: ${r.sort}`,
+                  }
+                : { primary: `[E-Library / PDF] ${r.title_en}`, secondary: 'Library Item (इसे न छेड़ें)' }
             }
             fields={[
-              { key: 'photo_url', label: 'प्रतिनिधि की फोटो अपलोड करें (Picture)', type: 'image', wide: true },
-              { key: 'role_hi', label: 'पद (Position - हिंदी में, जैसे: वर्तमान ग्राम मुखिया)', type: 'text', required: true },
-              { key: 'role_en', label: 'Position (English - e.g. Current Gram Mukhiya)', type: 'text', required: true },
-              { key: 'name_hi', label: 'सदस्य का नाम (हिंदी में)', type: 'text', required: true },
-              { key: 'name_en', label: 'Member Name (English)', type: 'text', required: true },
-              { key: 'phone', label: 'मोबाइल नंबर (Contact Number)', type: 'text' },
-              { key: 'sort', label: 'क्रम संख्या (201, 202, 203... ही रखें)', type: 'number' },
+              { key: 'cover_url', label: 'प्रतिनिधि की फोटो अपलोड करें (Picture)', type: 'image', wide: true },
+              { key: 'subject_hi', label: 'पद (Position - हिंदी में, जैसे: वर्तमान ग्राम मुखिया)', type: 'text', required: true },
+              { key: 'subject_en', label: 'Position (English - e.g. Current Gram Mukhiya)', type: 'text', required: true },
+              { key: 'title_hi', label: 'सदस्य का नाम (हिंदी में)', type: 'text', required: true },
+              { key: 'title_en', label: 'Member Name (English)', type: 'text', required: true },
+              { key: 'url', label: 'मोबाइल नंबर (Contact Number)', type: 'text' },
+              { key: 'sort', label: 'क्रम संख्या (1, 2, 3...)', type: 'number' },
             ]}
           />
         )}
-      </main>
-    </div>
-  )
-}
