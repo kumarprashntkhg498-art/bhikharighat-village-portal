@@ -17,14 +17,14 @@ import {
   CheckCircle2,
   Search,
   RefreshCw,
-  Edit2,
   Store,
+  Edit2,
 } from 'lucide-react'
 import { useLang } from '@/components/lang-provider'
 
-interface MandiRate {
+interface GovtMandiRate {
   id: string
-  district: 'Khagaria' | 'Begusarai' | 'Saharsa'
+  district: string
   cropHi: string
   cropEn: string
   marketHi: string
@@ -35,14 +35,15 @@ interface MandiRate {
   date: string
 }
 
-interface MandiTrader {
+interface LocalBuyer {
   id: string
+  districtHi: string
+  districtEn: string
   nameHi: string
   nameEn: string
   cropsHi: string
   cropsEn: string
-  locationHi: string
-  locationEn: string
+  todayRateNote: string
   phone: string
 }
 
@@ -57,115 +58,17 @@ interface LocalContact {
   phone: string
 }
 
-const DEFAULT_TRADERS: MandiTrader[] = [
+const DEFAULT_BUYERS: LocalBuyer[] = [
   {
     id: 'tr-1',
+    districtHi: 'खगड़िया (भिखारीघाट)',
+    districtEn: 'Khagaria (Bhikharighat)',
     nameHi: 'पंकज साह (Pankaj Sah)',
     nameEn: 'Pankaj Sah',
-    cropsHi: 'अनाज एवं तिलहन: मक्का, गेहूँ, धान व सरसों/तेलहन',
-    cropsEn: 'Cereal & Oilseed: Maize, Wheat, Paddy & Oilseeds',
-    locationHi: 'भिखारीघाट (स्थानीय खरीद एवं मंडी भाव संपर्क)',
-    locationEn: 'Bhikharighat (Local Grain & Oilseed Buyer)',
+    cropsHi: 'मक्का, गेहूँ, धान एवं सरसों/तिलहन (Cereal & Oilseed)',
+    cropsEn: 'Maize, Wheat, Paddy & Oilseeds',
+    todayRateNote: 'ताज़ा खरीद भाव जानने हेतु सीधे कॉल करें',
     phone: '8404861677',
-  },
-]
-
-const DEFAULT_REGIONAL_MANDI: MandiRate[] = [
-  {
-    id: 'khg-1',
-    district: 'Khagaria',
-    cropHi: 'मक्का (Maize)',
-    cropEn: 'Maize',
-    marketHi: 'खगड़िया मंडी',
-    marketEn: 'Khagaria Mandi',
-    minPrice: '₹ 2,160',
-    maxPrice: '₹ 2,340',
-    modalPrice: '₹ 2,265',
-    date: 'आज का भाव',
-  },
-  {
-    id: 'khg-2',
-    district: 'Khagaria',
-    cropHi: 'गेहूँ (Wheat)',
-    cropEn: 'Wheat',
-    marketHi: 'खगड़िया मंडी',
-    marketEn: 'Khagaria Mandi',
-    minPrice: '₹ 2,390',
-    maxPrice: '₹ 2,560',
-    modalPrice: '₹ 2,480',
-    date: 'आज का भाव',
-  },
-  {
-    id: 'khg-3',
-    district: 'Khagaria',
-    cropHi: 'धान (Paddy)',
-    cropEn: 'Paddy (Common)',
-    marketHi: 'खगड़िया / अलौली',
-    marketEn: 'Khagaria / Alauli',
-    minPrice: '₹ 2,220',
-    maxPrice: '₹ 2,380',
-    modalPrice: '₹ 2,300',
-    date: 'आज का भाव',
-  },
-  {
-    id: 'khg-4',
-    district: 'Khagaria',
-    cropHi: 'सरसों / तिलहन (Oilseed)',
-    cropEn: 'Mustard / Oilseed',
-    marketHi: 'खगड़िया मंडी',
-    marketEn: 'Khagaria Mandi',
-    minPrice: '₹ 5,400',
-    maxPrice: '₹ 5,850',
-    modalPrice: '₹ 5,650',
-    date: 'आज का भाव',
-  },
-  {
-    id: 'beg-1',
-    district: 'Begusarai',
-    cropHi: 'मक्का (Maize)',
-    cropEn: 'Maize',
-    marketHi: 'बेगूसराय मंडी',
-    marketEn: 'Begusarai Mandi',
-    minPrice: '₹ 2,180',
-    maxPrice: '₹ 2,360',
-    modalPrice: '₹ 2,280',
-    date: 'आज का भाव',
-  },
-  {
-    id: 'beg-2',
-    district: 'Begusarai',
-    cropHi: 'गेहूँ (Wheat)',
-    cropEn: 'Wheat',
-    marketHi: 'बेगूसराय मंडी',
-    marketEn: 'Begusarai Mandi',
-    minPrice: '₹ 2,400',
-    maxPrice: '₹ 2,580',
-    modalPrice: '₹ 2,495',
-    date: 'आज का भाव',
-  },
-  {
-    id: 'sah-1',
-    district: 'Saharsa',
-    cropHi: 'मक्का (Maize)',
-    cropEn: 'Maize',
-    marketHi: 'सहरसा मंडी',
-    marketEn: 'Saharsa Mandi',
-    minPrice: '₹ 2,140',
-    maxPrice: '₹ 2,320',
-    modalPrice: '₹ 2,240',
-    date: 'आज का भाव',
-  },
-  {
-    id: 'sah-2',
-    district: 'Saharsa',
-    cropHi: 'धान (Paddy)',
-    cropEn: 'Paddy (Common)',
-    marketHi: 'सहरसा मंडी',
-    marketEn: 'Saharsa Mandi',
-    minPrice: '₹ 2,240',
-    maxPrice: '₹ 2,410',
-    modalPrice: '₹ 2,325',
-    date: 'आज का भाव',
   },
 ]
 
@@ -216,21 +119,19 @@ export function VillageServicesSection() {
   const { lang } = useLang()
   const [activeTab, setActiveTab] = useState<'kisan' | 'rtps' | 'emergency'>('kisan')
 
-  const [selectedDistrict, setSelectedDistrict] = useState<'ALL' | 'Khagaria' | 'Begusarai' | 'Saharsa'>('ALL')
-  const [mandiRates, setMandiRates] = useState<MandiRate[]>(DEFAULT_REGIONAL_MANDI)
-  const [traders, setTraders] = useState<MandiTrader[]>(DEFAULT_TRADERS)
+  // भाग 1: खगड़िया, बेगूसराय व सहरसा स्थानीय खरीद एवं मंडी संपर्क
+  const [buyers, setBuyers] = useState<LocalBuyer[]>(DEFAULT_BUYERS)
+  const [editingBuyer, setEditingBuyer] = useState<LocalBuyer | null>(null)
+
+  // भाग 2: भारत सरकार (Agmarknet) लाइव बिहार मंडी भाव
+  const [govtRates, setGovtRates] = useState<GovtMandiRate[]>([])
+  const [loadingGovt, setLoadingGovt] = useState(true)
   const [isLiveSynced, setIsLiveSynced] = useState(false)
   const [lastUpdatedDate, setLastUpdatedDate] = useState<string>('')
   const [mandiSearch, setMandiSearch] = useState('')
-  const [showAllMandi, setShowAllMandi] = useState(false)
-  const [editingRate, setEditingRate] = useState<MandiRate | null>(null)
-  const [addingTrader, setAddingTrader] = useState(false)
+  const [showAllGovt, setShowAllGovt] = useState(false)
 
-  const [trName, setTrName] = useState('')
-  const [trCrops, setTrCrops] = useState('')
-  const [trLocation, setTrLocation] = useState('')
-  const [trPhone, setTrPhone] = useState('')
-
+  // भाग 3: इमरजेंसी व रक्तदाता
   const [contacts, setContacts] = useState<LocalContact[]>(DEFAULT_CONTACTS)
   const [showAllEmergency, setShowAllEmergency] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -246,75 +147,54 @@ export function VillageServicesSection() {
     const todayStr = new Date().toLocaleDateString('hi-IN')
     setLastUpdatedDate(todayStr)
 
-    const savedRates = localStorage.getItem('bkg_regional_mandi_v2')
-    if (savedRates) {
+    const savedBuyers = localStorage.getItem('bkg_local_buyers_v2')
+    if (savedBuyers) {
       try {
-        setMandiRates(JSON.parse(savedRates))
+        setBuyers(JSON.parse(savedBuyers))
       } catch (e) {
         console.error(e)
       }
     }
 
-    const savedTraders = localStorage.getItem('bkg_mandi_traders_v1')
-    if (savedTraders) {
-      try {
-        setTraders(JSON.parse(savedTraders))
-      } catch (e) {
-        console.error(e)
-      }
-    }
-
-    async function autoFetchRegionalMandi() {
+    async function fetchOfficialBiharMandi() {
+      setLoadingGovt(true)
       try {
         const publicKey = '579b464db66ec23bdd000001cdd3946e44ce4aad7209ff7b23ac571b'
         const apiUrl =
           'https://' +
           'api.data.gov.' +
-          `in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${publicKey}&format=json&filters[state]=Bihar&limit=100`
+          `in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${publicKey}&format=json&filters[state]=Bihar&limit=200`
 
         const res = await fetch(apiUrl)
         const data = await res.json()
 
         if (Array.isArray(data?.records) && data.records.length > 0) {
-          const matched: MandiRate[] = data.records
-            .filter((rec: Record<string, string>) => {
-              const d = (rec.district || '').toLowerCase()
-              return d.includes('khagaria') || d.includes('begusarai') || d.includes('saharsa')
+          const allBihar: GovtMandiRate[] = data.records.map(
+            (rec: Record<string, string>, idx: number) => ({
+              id: `gov-${idx}`,
+              district: (rec.district || '').trim(),
+              cropHi: `${rec.commodity} (${rec.variety || 'सामान्य'})`,
+              cropEn: `${rec.commodity} (${rec.variety || 'Common'})`,
+              marketHi: `${rec.market}, ${rec.district}`,
+              marketEn: `${rec.market}, ${rec.district}`,
+              minPrice: `₹ ${rec.min_price}`,
+              maxPrice: `₹ ${rec.max_price}`,
+              modalPrice: `₹ ${rec.modal_price}`,
+              date: rec.arrival_date || todayStr,
             })
-            .map((rec: Record<string, string>, idx: number) => {
-              const dLower = (rec.district || '').toLowerCase()
-              const dist: 'Khagaria' | 'Begusarai' | 'Saharsa' = dLower.includes('begusarai')
-                ? 'Begusarai'
-                : dLower.includes('saharsa')
-                ? 'Saharsa'
-                : 'Khagaria'
-
-              return {
-                id: `gov-${idx}`,
-                district: dist,
-                cropHi: `${rec.commodity} (${rec.variety || 'सामान्य'})`,
-                cropEn: `${rec.commodity} (${rec.variety || 'Common'})`,
-                marketHi: `${rec.market} (${rec.district})`,
-                marketEn: `${rec.market} (${rec.district})`,
-                minPrice: `₹ ${rec.min_price}`,
-                maxPrice: `₹ ${rec.max_price}`,
-                modalPrice: `₹ ${rec.modal_price}`,
-                date: rec.arrival_date || todayStr,
-              }
-            })
-
-          if (matched.length > 0) {
-            setMandiRates(matched)
-            setIsLiveSynced(true)
-            if (matched[0]?.date) setLastUpdatedDate(matched[0].date)
-          }
+          )
+          setGovtRates(allBihar)
+          setIsLiveSynced(true)
+          if (allBihar[0]?.date) setLastUpdatedDate(allBihar[0].date)
         }
       } catch (e) {
-        console.error('Regional mandi auto sync:', e)
+        console.error('Official govt mandi sync:', e)
+      } finally {
+        setLoadingGovt(false)
       }
     }
 
-    autoFetchRegionalMandi()
+    fetchOfficialBiharMandi()
 
     const savedContacts = localStorage.getItem('bkg_village_services_v1')
     if (savedContacts) {
@@ -326,14 +206,9 @@ export function VillageServicesSection() {
     }
   }, [])
 
-  const saveMandiRates = (updated: MandiRate[]) => {
-    setMandiRates(updated)
-    localStorage.setItem('bkg_regional_mandi_v2', JSON.stringify(updated))
-  }
-
-  const saveTraders = (updated: MandiTrader[]) => {
-    setTraders(updated)
-    localStorage.setItem('bkg_mandi_traders_v1', JSON.stringify(updated))
+  const saveBuyers = (updated: LocalBuyer[]) => {
+    setBuyers(updated)
+    localStorage.setItem('bkg_local_buyers_v2', JSON.stringify(updated))
   }
 
   const saveContacts = (updated: LocalContact[]) => {
@@ -351,40 +226,17 @@ export function VillageServicesSection() {
     }
   }
 
-  const handleSaveRate = (e: React.FormEvent) => {
+  const handleSaveBuyer = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!editingRate || !editingRate.cropHi.trim()) return
+    if (!editingBuyer || !editingBuyer.nameHi.trim() || !editingBuyer.phone.trim()) return
 
-    const exists = mandiRates.some((r) => r.id === editingRate.id)
+    const exists = buyers.some((b) => b.id === editingBuyer.id)
     const updated = exists
-      ? mandiRates.map((r) => (r.id === editingRate.id ? editingRate : r))
-      : [editingRate, ...mandiRates]
+      ? buyers.map((b) => (b.id === editingBuyer.id ? editingBuyer : b))
+      : [...buyers, editingBuyer]
 
-    saveMandiRates(updated)
-    setEditingRate(null)
-  }
-
-  const handleSaveTrader = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!trName.trim() || !trPhone.trim()) return
-
-    const item: MandiTrader = {
-      id: Date.now().toString(),
-      nameHi: trName.trim(),
-      nameEn: trName.trim(),
-      cropsHi: trCrops.trim() || 'मक्का, गेहूँ, धान एवं तिलहन',
-      cropsEn: trCrops.trim() || 'Maize, Wheat, Paddy & Oilseeds',
-      locationHi: trLocation.trim() || 'भिखारीघाट',
-      locationEn: trLocation.trim() || 'Bhikharighat',
-      phone: trPhone.replace(/\D/g, ''),
-    }
-
-    saveTraders([...traders, item])
-    setTrName('')
-    setTrCrops('')
-    setTrLocation('')
-    setTrPhone('')
-    setAddingTrader(false)
+    saveBuyers(updated)
+    setEditingBuyer(null)
   }
 
   const handleAddContact = (e: React.FormEvent) => {
@@ -416,18 +268,18 @@ export function VillageServicesSection() {
     }
   }
 
-  const filteredMandi = mandiRates.filter((r) => {
-    if (selectedDistrict !== 'ALL' && r.district !== selectedDistrict) return false
+  const filteredGovt = govtRates.filter((r) => {
     if (!mandiSearch.trim()) return true
     const q = mandiSearch.toLowerCase()
     return (
       r.cropHi.toLowerCase().includes(q) ||
       r.cropEn.toLowerCase().includes(q) ||
-      r.marketHi.toLowerCase().includes(q)
+      r.marketHi.toLowerCase().includes(q) ||
+      r.district.toLowerCase().includes(q)
     )
   })
 
-  const visibleMandi = showAllMandi || mandiSearch.trim() ? filteredMandi : filteredMandi.slice(0, 5)
+  const visibleGovt = showAllGovt || mandiSearch.trim() ? filteredGovt : filteredGovt.slice(0, 8)
 
   const rtpsServices = [
     {
@@ -480,53 +332,43 @@ export function VillageServicesSection() {
     <section id="village-help" className="border-t border-emerald-100 bg-[#F4F7F5] py-10">
       <div className="mx-auto max-w-6xl px-4">
         <div className="rounded-2xl border border-emerald-200/80 bg-white p-4 sm:p-6 shadow-sm">
+          {/* शीर्षक और गुप्त एडमिन लॉक (@8930) */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h2 className="font-heading text-xl sm:text-2xl font-bold text-slate-900">
                 {lang === 'hi'
-                  ? 'ग्रामीण सहायता केंद्र (दैनिक मंडी भाव, बिहार सेवाएँ व इमरजेंसी)'
-                  : 'Rural Help Center (Daily Mandi Rates, Bihar Services & Emergency)'}
+                  ? 'ग्रामीण सहायता केंद्र (मंडी भाव, बिहार सेवाएँ व इमरजेंसी)'
+                  : 'Rural Help Center (Mandi Rates, Bihar Services & Emergency)'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                 {lang === 'hi'
-                  ? 'बिना किसी लॉगिन के खगड़िया, बेगूसराय व सहरसा मंडी के आज के भाव और खरीद संपर्क यहीं देखें'
-                  : 'No login required: Today’s Khagaria, Begusarai & Saharsa mandi rates & buyer contact right here'}
+                  ? 'खगड़िया, बेगूसराय व सहरसा खरीद संपर्क और भारत सरकार (Agmarknet) का लाइव बिहार मंडी डेटा'
+                  : 'Khagaria, Begusarai & Saharsa buyer contacts + Auto live Agmarknet Bihar mandi rates'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {isAdmin && activeTab === 'kisan' && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setAddingTrader(true)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-sky-700 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-800"
-                  >
-                    <Plus className="size-3.5" />
-                    {lang === 'hi' ? 'व्यापारी जोड़ें' : 'Add Buyer'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setEditingRate({
-                        id: Date.now().toString(),
-                        district: selectedDistrict === 'ALL' ? 'Khagaria' : selectedDistrict,
-                        cropHi: '',
-                        cropEn: '',
-                        marketHi: 'खगड़िया मंडी',
-                        marketEn: 'Khagaria Mandi',
-                        minPrice: '₹ ',
-                        maxPrice: '₹ ',
-                        modalPrice: '₹ ',
-                        date: lastUpdatedDate || 'आज का भाव',
-                      })
-                    }
-                    className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
-                  >
-                    <Plus className="size-3.5" />
-                    {lang === 'hi' ? 'फसल भाव जोड़ें' : 'Add Rate'}
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingBuyer({
+                      id: Date.now().toString(),
+                      districtHi: 'खगड़िया / बेगूसराय / सहरसा',
+                      districtEn: 'Khagaria / Begusarai / Saharsa',
+                      nameHi: '',
+                      nameEn: '',
+                      cropsHi: 'मक्का, गेहूँ, धान एवं तिलहन',
+                      cropsEn: 'Maize, Wheat, Paddy & Oilseeds',
+                      todayRateNote: '',
+                      phone: '',
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                >
+                  <Plus className="size-3.5" />
+                  {lang === 'hi' ? 'मंडी व्यापारी / भाव जोड़ें' : 'Add Mandi Buyer'}
+                </button>
               )}
               {isAdmin && activeTab === 'emergency' && (
                 <button
@@ -553,6 +395,7 @@ export function VillageServicesSection() {
             </div>
           </div>
 
+          {/* 3 मुख्य टैब्स */}
           <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F4F7F5] p-1.5 mb-6">
             <button
               type="button"
@@ -594,139 +437,24 @@ export function VillageServicesSection() {
             </button>
           </div>
 
+          {/* टैब 1: खगड़िया, बेगूसराय व सहरसा संपर्क + सरकारी लाइव बिहार मंडी भाव */}
           {activeTab === 'kisan' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { id: 'ALL', labelHi: 'सभी (खगड़िया, बेगूसराय, सहरसा)', labelEn: 'All 3 Districts' },
-                    { id: 'Khagaria', labelHi: '📍 खगड़िया मंडी', labelEn: '📍 Khagaria' },
-                    { id: 'Begusarai', labelHi: '📍 बेगूसराय मंडी', labelEn: '📍 Begusarai' },
-                    { id: 'Saharsa', labelHi: '📍 सहरसा मंडी', labelEn: '📍 Saharsa' },
-                  ].map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDistrict(d.id as 'ALL' | 'Khagaria' | 'Begusarai' | 'Saharsa')
-                        setShowAllMandi(false)
-                      }}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition ${
-                        selectedDistrict === d.id
-                          ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
-                          : 'bg-[#F8FAF9] text-slate-700 border-slate-200 hover:border-emerald-400'
-                      }`}
-                    >
-                      {lang === 'hi' ? d.labelHi : d.labelEn}
-                    </button>
-                  ))}
-                </div>
-
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800 border border-emerald-200">
-                  <RefreshCw className="size-3" />
-                  {isLiveSynced
-                    ? `Live: ${lastUpdatedDate}`
-                    : `${lang === 'hi' ? 'अपडेट' : 'Updated'}: ${lastUpdatedDate}`}
-                </span>
-              </div>
-
-              <div className="relative">
-                <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={mandiSearch}
-                  onChange={(e) => setMandiSearch(e.target.value)}
-                  placeholder={
-                    lang === 'hi'
-                      ? 'यहीं फसल खोजें (जैसे: मक्का, गेहूँ, धान, सरसों, तिलहन)...'
-                      : 'Search crop right here (e.g. Maize, Wheat, Paddy, Oilseed)...'
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-[#F8FAF9] pl-9 pr-3 py-2 text-xs sm:text-sm outline-none focus:border-emerald-600"
-                />
-              </div>
-
-              <div className="overflow-x-auto rounded-2xl border border-emerald-200 shadow-2xs">
-                <table className="w-full border-collapse text-left text-xs sm:text-sm">
-                  <thead>
-                    <tr className="bg-emerald-800 text-white">
-                      <th className="p-3">{lang === 'hi' ? 'फसल (Commodity)' : 'Commodity'}</th>
-                      <th className="p-3">{lang === 'hi' ? 'मंडी / जिला' : 'Mandi / District'}</th>
-                      <th className="p-3">{lang === 'hi' ? 'न्यूनतम (Min/Qtl)' : 'Min / Qtl'}</th>
-                      <th className="p-3">{lang === 'hi' ? 'अधिकतम (Max/Qtl)' : 'Max / Qtl'}</th>
-                      <th className="p-3">{lang === 'hi' ? 'आज का भाव (Modal)' : 'Today Rate'}</th>
-                      {isAdmin && <th className="p-3">Edit</th>}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 bg-white">
-                    {visibleMandi.map((rate) => (
-                      <tr key={rate.id} className="hover:bg-emerald-50/50">
-                        <td className="p-3 font-bold text-slate-900">
-                          {lang === 'hi' ? rate.cropHi : rate.cropEn}
-                        </td>
-                        <td className="p-3 text-slate-600">
-                          {lang === 'hi' ? rate.marketHi : rate.marketEn}
-                        </td>
-                        <td className="p-3 text-slate-700">{rate.minPrice}</td>
-                        <td className="p-3 font-semibold text-emerald-800">{rate.maxPrice}</td>
-                        <td className="p-3 font-extrabold text-emerald-700">{rate.modalPrice}</td>
-                        {isAdmin && (
-                          <td className="p-3 flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setEditingRate(rate)}
-                              className="rounded bg-sky-600 p-1 text-white"
-                            >
-                              <Edit2 className="size-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => saveMandiRates(mandiRates.filter((r) => r.id !== rate.id))}
-                              className="rounded bg-red-600 p-1 text-white"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </button>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {!mandiSearch.trim() && filteredMandi.length > 5 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllMandi(!showAllMandi)}
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-600 bg-emerald-50 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
-                >
-                  {showAllMandi ? (
-                    <>
-                      <ChevronUp className="size-4" />
-                      {lang === 'hi' ? 'कम फसलें दिखाएँ (Show Less)' : 'Show Less'}
-                    </>
-                  ) : (
-                    <>
-                      <ChevronDown className="size-4" />
-                      {lang === 'hi'
-                        ? `और फसलों के भाव देखें (+${filteredMandi.length - 5} More)`
-                        : `View All Mandi Rates (+${filteredMandi.length - 5} More)`}
-                    </>
-                  )}
-                </button>
-              )}
-
+            <div className="space-y-6">
+              {/* भाग A: खगड़िया, बेगूसराय व सहरसा क्षेत्रीय मंडी एवं खरीद संपर्क */}
               <div className="rounded-2xl border border-emerald-200 bg-[#F7FBF8] p-4 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Store className="size-4 text-emerald-800" />
-                  <h3 className="font-bold text-sm sm:text-base text-emerald-950">
-                    {lang === 'hi'
-                      ? 'अनाज एवं तिलहन (मक्का, गेहूँ, धान, तेलहन) भाव व बिक्री संपर्क'
-                      : 'Cereal & Oilseed (Maize, Wheat, Paddy, Oilseed) Mandi Contact'}
-                  </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Store className="size-4 text-emerald-800" />
+                    <h3 className="font-bold text-sm sm:text-base text-emerald-950">
+                      {lang === 'hi'
+                        ? 'खगड़िया, बेगूसराय व सहरसा — अनाज एवं तिलहन (मक्का, गेहूँ, धान, तेलहन) खरीद संपर्क'
+                        : 'Khagaria, Begusarai & Saharsa — Cereal & Oilseed Buyer Contact'}
+                    </h3>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {traders.map((tr) => {
+                  {buyers.map((tr) => {
                     const cleanPhone = tr.phone.replace(/\D/g, '')
                     const waUrl = 'https://' + 'wa.' + 'me/91' + cleanPhone
                     return (
@@ -737,16 +465,27 @@ export function VillageServicesSection() {
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                              {lang === 'hi' ? tr.locationHi : tr.locationEn}
+                              {lang === 'hi' ? tr.districtHi : tr.districtEn}
                             </span>
-                            {isAdmin && tr.id !== 'tr-1' && (
-                              <button
-                                type="button"
-                                onClick={() => saveTraders(traders.filter((x) => x.id !== tr.id))}
-                                className="text-red-600"
-                              >
-                                <Trash2 className="size-3.5" />
-                              </button>
+                            {isAdmin && (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingBuyer(tr)}
+                                  className="text-sky-700 hover:text-sky-900"
+                                >
+                                  <Edit2 className="size-3.5" />
+                                </button>
+                                {tr.id !== 'tr-1' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => saveBuyers(buyers.filter((x) => x.id !== tr.id))}
+                                    className="text-red-600"
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </div>
                           <p className="font-bold text-base text-slate-900 mt-1">
@@ -755,6 +494,11 @@ export function VillageServicesSection() {
                           <p className="text-xs text-slate-600 mt-0.5">
                             {lang === 'hi' ? tr.cropsHi : tr.cropsEn}
                           </p>
+                          {tr.todayRateNote && (
+                            <p className="mt-1.5 inline-block rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-bold text-amber-950">
+                              {tr.todayRateNote}
+                            </p>
+                          )}
                         </div>
 
                         <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2">
@@ -781,6 +525,7 @@ export function VillageServicesSection() {
                     )
                   })}
 
+                  {/* सरकारी मंडी व किसान हेल्पलाइन कार्ड */}
                   <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">
                     <div>
                       <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
@@ -817,9 +562,111 @@ export function VillageServicesSection() {
                   </div>
                 </div>
               </div>
+
+              {/* भाग B: भारत सरकार (Agmarknet) लाइव बिहार मंडी भाव (100% Real Auto Daily) */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold text-sm sm:text-base text-slate-900">
+                    {lang === 'hi'
+                      ? '📊 भारत सरकार (Agmarknet) लाइव बिहार मंडी भाव (दैनिक ऑटो अपडेट)'
+                      : '📊 Govt of India (Agmarknet) Live Bihar Mandi Rates'}
+                  </h3>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800 border border-emerald-200">
+                    <RefreshCw className="size-3" />
+                    {isLiveSynced
+                      ? `Official Live: ${lastUpdatedDate}`
+                      : `Agmarknet: ${lastUpdatedDate}`}
+                  </span>
+                </div>
+
+                <div className="relative">
+                  <Search className="size-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={mandiSearch}
+                    onChange={(e) => setMandiSearch(e.target.value)}
+                    placeholder={
+                      lang === 'hi'
+                        ? 'बिहार की मंडी या फसल खोजें (जैसे: Maize, Wheat, Paddy, Mustard, Purnia, Patna)...'
+                        : 'Search Bihar mandi or crop (e.g. Maize, Wheat, Paddy, Purnia)...'
+                    }
+                    className="w-full rounded-xl border border-slate-300 bg-[#F8FAF9] pl-9 pr-3 py-2 text-xs sm:text-sm outline-none focus:border-emerald-600"
+                  />
+                </div>
+
+                {loadingGovt ? (
+                  <div className="rounded-2xl border border-emerald-100 bg-[#F8FAF9] py-8 text-center text-xs sm:text-sm text-slate-600">
+                    {lang === 'hi'
+                      ? 'भारत सरकार (Agmarknet) से बिहार की लाइव मंडियों के असली भाव लोड हो रहे हैं...'
+                      : 'Loading real official Agmarknet Bihar mandi rates...'}
+                  </div>
+                ) : visibleGovt.length > 0 ? (
+                  <>
+                    <div className="overflow-x-auto rounded-2xl border border-emerald-200 shadow-2xs">
+                      <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                        <thead>
+                          <tr className="bg-emerald-800 text-white">
+                            <th className="p-3">{lang === 'hi' ? 'फसल (Commodity)' : 'Commodity'}</th>
+                            <th className="p-3">{lang === 'hi' ? 'मंडी / जिला' : 'Mandi / District'}</th>
+                            <th className="p-3">{lang === 'hi' ? 'न्यूनतम (Min/Qtl)' : 'Min / Qtl'}</th>
+                            <th className="p-3">{lang === 'hi' ? 'अधिकतम (Max/Qtl)' : 'Max / Qtl'}</th>
+                            <th className="p-3">{lang === 'hi' ? 'सरकारी भाव (Modal)' : 'Official Rate'}</th>
+                            <th className="p-3">{lang === 'hi' ? 'तारीख' : 'Date'}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 bg-white">
+                          {visibleGovt.map((rate) => (
+                            <tr key={rate.id} className="hover:bg-emerald-50/50">
+                              <td className="p-3 font-bold text-slate-900">
+                                {lang === 'hi' ? rate.cropHi : rate.cropEn}
+                              </td>
+                              <td className="p-3 text-slate-600">
+                                {lang === 'hi' ? rate.marketHi : rate.marketEn}
+                              </td>
+                              <td className="p-3 text-slate-700">{rate.minPrice}</td>
+                              <td className="p-3 font-semibold text-emerald-800">{rate.maxPrice}</td>
+                              <td className="p-3 font-extrabold text-emerald-700">{rate.modalPrice}</td>
+                              <td className="p-3 text-xs text-slate-500">{rate.date}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {!mandiSearch.trim() && filteredGovt.length > 8 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllGovt(!showAllGovt)}
+                        className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-600 bg-emerald-50 py-2.5 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+                      >
+                        {showAllGovt ? (
+                          <>
+                            <ChevronUp className="size-4" />
+                            {lang === 'hi' ? 'कम मंडियाँ दिखाएँ (Show Less)' : 'Show Less'}
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="size-4" />
+                            {lang === 'hi'
+                              ? `बिहार की सभी लाइव मंडियों के भाव देखें (+${filteredGovt.length - 8} More)`
+                              : `View All Live Bihar Mandi Rates (+${filteredGovt.length - 8} More)`}
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center text-xs text-amber-900">
+                    {lang === 'hi'
+                      ? 'अभी सरकारी सर्वर अपडेट हो रहा है—ताज़ा भाव के लिए ऊपर पंकज साह (भिखारीघाट) से सीधे बात करें।'
+                      : 'Official server updating—contact Pankaj Sah (Bhikharighat) above for today’s rate.'}
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
+          {/* टैब 2: बिहार की प्रमुख सेवाएँ एक ही जगह */}
           {activeTab === 'rtps' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {rtpsServices.map((srv, idx) => (
@@ -850,6 +697,7 @@ export function VillageServicesSection() {
             </div>
           )}
 
+          {/* टैब 3: इमरजेंसी सेवाएँ व रक्तदाता सूची */}
           {activeTab === 'emergency' && (
             <div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -950,134 +798,69 @@ export function VillageServicesSection() {
         </div>
       </div>
 
-      {editingRate && (
+      {/* एडमिन द्वारा व्यापारी या आज का पक्का भाव अपडेट करने का पॉपअप */}
+      {editingBuyer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <form
-            onSubmit={handleSaveRate}
+            onSubmit={handleSaveBuyer}
             className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-3"
           >
-            <h3 className="text-lg font-bold text-emerald-900">मंडी भाव अपडेट करें</h3>
-            <select
-              value={editingRate.district}
+            <h3 className="text-lg font-bold text-emerald-900">मंडी व्यापारी व आज का पक्का भाव अपडेट करें</h3>
+            <input
+              type="text"
+              required
+              value={editingBuyer.districtHi}
               onChange={(e) =>
-                setEditingRate({
-                  ...editingRate,
-                  district: e.target.value as 'Khagaria' | 'Begusarai' | 'Saharsa',
+                setEditingBuyer({
+                  ...editingBuyer,
+                  districtHi: e.target.value,
+                  districtEn: e.target.value,
                 })
               }
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            >
-              <option value="Khagaria">खगड़िया (Khagaria)</option>
-              <option value="Begusarai">बेगूसराय (Begusarai)</option>
-              <option value="Saharsa">सहरसा (Saharsa)</option>
-            </select>
-            <input
-              type="text"
-              required
-              value={editingRate.cropHi}
-              onChange={(e) =>
-                setEditingRate({ ...editingRate, cropHi: e.target.value, cropEn: e.target.value })
-              }
-              placeholder="फसल का नाम (जैसे: मक्का / गेहूँ)"
+              placeholder="जिला / मंडी (जैसे: खगड़िया / बेगूसराय / सहरसा)"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
             <input
               type="text"
               required
-              value={editingRate.marketHi}
+              value={editingBuyer.nameHi}
               onChange={(e) =>
-                setEditingRate({ ...editingRate, marketHi: e.target.value, marketEn: e.target.value })
+                setEditingBuyer({ ...editingBuyer, nameHi: e.target.value, nameEn: e.target.value })
               }
-              placeholder="मंडी का नाम (जैसे: खगड़िया मंडी)"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            />
-            <div className="grid grid-cols-3 gap-2">
-              <input
-                type="text"
-                value={editingRate.minPrice}
-                onChange={(e) => setEditingRate({ ...editingRate, minPrice: e.target.value })}
-                placeholder="न्यूनतम ₹"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                value={editingRate.maxPrice}
-                onChange={(e) => setEditingRate({ ...editingRate, maxPrice: e.target.value })}
-                placeholder="अधिकतम ₹"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                required
-                value={editingRate.modalPrice}
-                onChange={(e) => setEditingRate({ ...editingRate, modalPrice: e.target.value })}
-                placeholder="औसत भाव ₹"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditingRate(null)}
-                className="rounded-xl bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
-              >
-                रद्द करें
-              </button>
-              <button
-                type="submit"
-                className="rounded-xl bg-emerald-700 px-5 py-2 text-xs font-semibold text-white"
-              >
-                सेव करें
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {addingTrader && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <form
-            onSubmit={handleSaveTrader}
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-3"
-          >
-            <h3 className="text-lg font-bold text-emerald-900">नया फसल खरीद / व्यापारी संपर्क जोड़ें</h3>
-            <input
-              type="text"
-              required
-              value={trName}
-              onChange={(e) => setTrName(e.target.value)}
               placeholder="व्यापारी का नाम (जैसे: पंकज साह)"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
             <input
               type="text"
-              value={trCrops}
-              onChange={(e) => setTrCrops(e.target.value)}
+              value={editingBuyer.cropsHi}
+              onChange={(e) =>
+                setEditingBuyer({ ...editingBuyer, cropsHi: e.target.value, cropsEn: e.target.value })
+              }
               placeholder="फसलें (जैसे: मक्का, गेहूँ, धान एवं तिलहन)"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={trLocation}
-                onChange={(e) => setTrLocation(e.target.value)}
-                placeholder="स्थान (जैसे: भिखारीघाट)"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-              <input
-                type="tel"
-                required
-                maxLength={10}
-                value={trPhone}
-                onChange={(e) => setTrPhone(e.target.value.replace(/\D/g, ''))}
-                placeholder="10 अंकों का नंबर"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
+            <input
+              type="text"
+              value={editingBuyer.todayRateNote}
+              onChange={(e) => setEditingBuyer({ ...editingBuyer, todayRateNote: e.target.value })}
+              placeholder="आज का पक्का भाव (जैसे: मक्का ₹2280/क्विंटल, गेहूँ ₹2480)"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
+            <input
+              type="tel"
+              required
+              maxLength={10}
+              value={editingBuyer.phone}
+              onChange={(e) =>
+                setEditingBuyer({ ...editingBuyer, phone: e.target.value.replace(/\D/g, '') })
+              }
+              placeholder="10 अंकों का मोबाइल नंबर"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setAddingTrader(false)}
+                onClick={() => setEditingBuyer(null)}
                 className="rounded-xl bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
               >
                 रद्द करें
@@ -1093,6 +876,7 @@ export function VillageServicesSection() {
         </div>
       )}
 
+      {/* नया इमरजेंसी नंबर या रक्तदाता जोड़ने का पॉपअप */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <form
