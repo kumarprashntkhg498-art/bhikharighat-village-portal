@@ -3,8 +3,8 @@ import { MapPin, ExternalLink, Upload, FileText, Home, MessageSquareWarning, Ham
 import { LangProvider } from '@/components/lang-provider'
 import { SiteHeader } from '@/components/portal/site-header'
 import { Hero } from '@/components/portal/hero'
-import { ComplaintSection } from '@/components/portal/complaint-section'
 import { WeatherAndNewsSection } from '@/components/portal/weather-news'
+import { ComplaintSection } from '@/components/portal/complaint-section'
 import { LibrarySection } from '@/components/portal/library-section'
 import { GallerySection } from '@/components/portal/gallery-section'
 import { SchemesSection } from '@/components/portal/schemes-section'
@@ -35,7 +35,7 @@ export default async function Page() {
   const embedMapUrl = 'https://' + 'maps.google.' + 'com/maps?q=Bhikharighat,Khagaria,Bihar,848203&t=&z=14&ie=UTF8&iwloc=&output=embed'
   const liveGpsUrl = 'https://' + 'www.google.' + 'com/maps/dir/?api=1&destination=Bhikharighat,Khagaria,Bihar,848203&travelmode=driving'
 
-  const studentBooks = data.books.filter((b) => Number(b.class_num) !== 9)
+  const studentBooks = data.books.filter((b) => Number(b.class_num) >= 1 && Number(b.class_num) <= 8)
   const villagePdfs = data.books.filter((b) => Number(b.class_num) === 9)
 
   const workCategories = [
@@ -145,6 +145,9 @@ export default async function Page() {
       <SiteHeader logoUrl={logoUrl} />
       <main className="pb-16 md:pb-0">
         <Hero notices={data.notices} />
+
+        {/* भिखारीघाट लाइव मौसम एवं बिहार दैनिक समाचार */}
+        <WeatherAndNewsSection />
 
         {/* Portal Intro & Portrait Photo Box */}
         <section className="border-b border-gray-200 bg-white py-10">
