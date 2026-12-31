@@ -249,7 +249,7 @@ export function AdminDashboard({ email }: { email: string }) {
           />
         )}
 
-                {tab === 'official' && (
+        {tab === 'official' && (
           <CrudSection
             table="books"
             title="Official Village Members (मुखिया, पंचायत समिति, सरपंच व वार्ड सदस्य)"
@@ -275,3 +275,7 @@ export function AdminDashboard({ email }: { email: string }) {
             ]}
           />
         )}
+      </main>
+    </div>
+  )
+}
