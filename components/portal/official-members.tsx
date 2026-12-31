@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Phone, MessageCircle, UserPlus, Edit2, Trash2, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react'
 import { useLang } from '@/components/lang-provider'
+import { createClient } from '@/lib/supabase/client'
 
 interface Member {
   id: string
@@ -77,6 +78,7 @@ export function OfficialMembersSection() {
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   useEffect(() => {
+    // सेव किए गए सदस्य लोड करें
     const saved = localStorage.getItem('bkg_official_members_v2')
     if (saved) {
       try {
@@ -85,10 +87,20 @@ export function OfficialMembersSection() {
         console.error(e)
       }
     }
-    // सिर्फ तभी दिखेगा जब आप /admin से लॉगिन हों या ?admin=1 से खोलें
-    if (sessionStorage.getItem('bkg_admin_unlocked') === 'true') {
-      setIsAdmin(true)
+
+    // आपके असली /admin (Supabase Auth) से चेक करें कि एडमिन लॉगिन है या नहीं
+    async function checkAdminSession() {
+      try {
+        const supabase = createClient()
+        const { data } = await supabase.auth.getUser()
+        if (data?.user) {
+          setIsAdmin(true)
+        }
+      } catch (e) {
+        console.error(e)
+      }
     }
+    checkAdminSession()
   }, [])
 
   const saveToStorage = (updated: Member[]) => {
@@ -96,12 +108,25 @@ export function OfficialMembersSection() {
     localStorage.setItem('bkg_official_members_v2', JSON.stringify(updated))
   }
 
+  // फोटो को साफ़ और हल्का करके अपलोड करने का फंक्शन
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !editingMember) return
+
     const reader = new FileReader()
-    reader.onloadend = () => {
-      setEditingMember({ ...editingMember, photo: reader.result as string })
+    reader.onload = (event) => {
+      const img = new Image()
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        const maxSize = 400
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height))
+        canvas.width = img.width * scale
+        canvas.height = img.height * scale
+        const ctx = canvas.getContext('2d')
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height)
+        setEditingMember({ ...editingMember, photo: canvas.toDataURL('image/jpeg', 0.8) })
+      }
+      img.src = event.target?.result as string
     }
     reader.readAsDataURL(file)
   }
@@ -164,15 +189,15 @@ export function OfficialMembersSection() {
               </h2>
             </div>
 
-            {/* पब्लिक को कोई बटन नहीं दिखेगा, सिर्फ एडमिन लॉगिन के बाद दिखेगा */}
+            {/* सिर्फ /admin लॉगिन करने के बाद दिखेगा */}
             {isAdmin && (
               <button
                 type="button"
                 onClick={openAddModal}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition shadow-xs"
               >
                 <UserPlus className="w-4 h-4" />
-                {lang === 'hi' ? 'सदस्य जोड़ें' : 'Add Member'}
+                {lang === 'hi' ? 'नया सदस्य जोड़ें' : 'Add New Member'}
               </button>
             )}
           </div>
@@ -238,22 +263,23 @@ export function OfficialMembersSection() {
                     )}
                   </div>
 
+                  {/* सिर्फ /admin लॉगिन होने पर एडिट / फोटो और हटाने के बटन दिखेंगे */}
                   {isAdmin && (
-                    <div className="mt-2.5 flex justify-end gap-2 pt-2 border-t border-dashed border-amber-300">
+                    <div className="mt-2.5 flex justify-end gap-2 pt-2 border-t border-dashed border-amber-400">
                       <button
                         type="button"
                         onClick={() => openEditModal(member)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-sky-700"
+                        className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
                       >
-                        <Edit2 className="w-3 h-3" />
-                        {lang === 'hi' ? 'एडिट / फोटो' : 'Edit'}
+                        <Edit2 className="w-3.5 h-3.5" />
+                        {lang === 'hi' ? 'फोटो व जानकारी एडिट करें' : 'Edit / Photo'}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(member.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
+                        className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5" />
                         {lang === 'hi' ? 'हटाएँ' : 'Delete'}
                       </button>
                     </div>
@@ -287,6 +313,7 @@ export function OfficialMembersSection() {
         </div>
       </div>
 
+      {/* एडिट व फोटो अपलोड पॉपअप फॉर्म */}
       {isModalOpen && editingMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <form
@@ -294,23 +321,28 @@ export function OfficialMembersSection() {
             className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-3"
           >
             <h3 className="text-lg font-bold text-emerald-900">
-              {lang === 'hi' ? 'प्रतिनिधि विवरण व फोटो अपडेट करें' : 'Update Member Details'}
+              {lang === 'hi' ? 'प्रतिनिधि फोटो, पद व संपर्क अपडेट करें' : 'Update Member Details'}
             </h3>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">पद (हिंदी में)</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                पद (Position - हिंदी में)
+              </label>
               <input
                 type="text"
                 required
                 value={editingMember.roleHi}
                 onChange={(e) => setEditingMember({ ...editingMember, roleHi: e.target.value })}
+                placeholder="जैसे: वर्तमान ग्राम मुखिया / पंचायत समिति"
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">नाम (हिंदी में)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  नाम (हिंदी में) *
+                </label>
                 <input
                   type="text"
                   required
@@ -320,7 +352,9 @@ export function OfficialMembersSection() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Name (English)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Name (English)
+                </label>
                 <input
                   type="text"
                   value={editingMember.nameEn}
@@ -332,7 +366,9 @@ export function OfficialMembersSection() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">वार्ड / क्षेत्र</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  वार्ड / क्षेत्र
+                </label>
                 <input
                   type="text"
                   value={editingMember.ward}
@@ -341,11 +377,16 @@ export function OfficialMembersSection() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">मोबाइल नंबर</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  मोबाइल नंबर (Contact)
+                </label>
                 <input
                   type="tel"
+                  maxLength={10}
                   value={editingMember.phone}
-                  onChange={(e) => setEditingMember({ ...editingMember, phone: e.target.value })}
+                  onChange={(e) =>
+                    setEditingMember({ ...editingMember, phone: e.target.value.replace(/\D/g, '') })
+                  }
                   placeholder="10 अंकों का नंबर"
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
@@ -353,13 +394,22 @@ export function OfficialMembersSection() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">फोटो चुनें (Gallery से अपलोड करें)</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                फोटो अपलोड करें (Picture Upload)
+              </label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handlePhotoUpload}
                 className="w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
               />
+              {editingMember.photo && (
+                <img
+                  src={editingMember.photo}
+                  alt="Preview"
+                  className="mt-2 h-16 w-16 rounded-xl object-cover border"
+                />
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
