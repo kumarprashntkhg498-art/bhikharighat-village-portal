@@ -8,6 +8,7 @@ import { ComplaintSection } from '@/components/portal/complaint-section'
 import { LibrarySection } from '@/components/portal/library-section'
 import { GallerySection } from '@/components/portal/gallery-section'
 import { SchemesSection } from '@/components/portal/schemes-section'
+import { VillageServicesSection } from '@/components/portal/village-services'
 import { HelplineSection, VillageStatusSection } from '@/components/portal/status-helpline'
 import { TeamSection } from '@/components/portal/team-section'
 import { OfficialMembersSection } from '@/components/portal/official-members'
@@ -511,6 +512,10 @@ export default async function Page() {
         <LibrarySection books={studentBooks} />
         <GallerySection photos={data.gallery} />
         <SchemesSection schemes={data.schemes} settings={data.settings} />
+
+        {/* ग्रामीण सहायता केंद्र: किसान व मंडी भाव, RTPS कागज़ात व इमरजेंसी/रक्तदाता */}
+        <VillageServicesSection />
+
         <VillageStatusSection items={data.status} />
         <HelplineSection />
 
@@ -571,7 +576,7 @@ export default async function Page() {
           <Hammer className="size-5" />
           <span>{initialLang === 'hi' ? 'ग्राम कार्य' : 'Works'}</span>
         </a>
-        <a href="#complaints" className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-600 hover:text-emerald-700">
+        <a href="#complaint" className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-slate-600 hover:text-emerald-700">
           <MessageSquareWarning className="size-5" />
           <span>{initialLang === 'hi' ? 'शिकायत' : 'Complaint'}</span>
         </a>
