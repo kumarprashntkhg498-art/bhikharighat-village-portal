@@ -13,6 +13,8 @@ import {
   ChevronUp,
   Send,
   Trash2,
+  Camera,
+  X,
 } from 'lucide-react'
 import { useLang } from '@/components/lang-provider'
 
@@ -21,6 +23,7 @@ interface ComplaintItem {
   category: string
   ward: string
   description: string
+  photo?: string
   status: string
   date: string
 }
@@ -58,23 +61,21 @@ const SAMPLE_COMPLAINTS: Record<string, ComplaintItem> = {
 export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] }) {
   const { lang } = useLang()
 
-  // शिकायत फॉर्म स्टेट्स
   const [category, setCategory] = useState('सड़क मरम्मत (Road Repair)')
   const [ward, setWard] = useState('')
   const [description, setDescription] = useState('')
+  const [photo, setPhoto] = useState<string>('')
   const [generatedToken, setGeneratedToken] = useState<string | null>(null)
 
-  // टोकन ट्रैकिंग स्टेट्स
   const [searchToken, setSearchToken] = useState('')
   const [trackedResult, setTrackedResult] = useState<ComplaintItem | 'NOT_FOUND' | null>(null)
 
-  // डेटा व एडमिन स्टेट्स
   const [complaints, setComplaints] = useState<Record<string, ComplaintItem>>(SAMPLE_COMPLAINTS)
   const [isAdmin, setIsAdmin] = useState(false)
   const [showAllWorks, setShowAllWorks] = useState(false)
 
   useEffect(() => {
-    const saved = localStorage.getItem('bkg_portal_complaints')
+    const saved = localStorage.getItem('bkg_portal_complaints_v2')
     if (saved) {
       try {
         setComplaints(JSON.parse(saved))
@@ -86,10 +87,36 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
 
   const saveComplaints = (updated: Record<string, ComplaintItem>) => {
     setComplaints(updated)
-    localStorage.setItem('bkg_portal_complaints', JSON.stringify(updated))
+    try {
+      localStorage.setItem('bkg_portal_complaints_v2', JSON.stringify(updated))
+    } catch (e) {
+      console.error('Storage limit exceeded', e)
+    }
   }
 
-  // नई शिकायत दर्ज करना और तुरंत यूनिक टोकन देना
+  // फोटो को कंप्रेस करके सेव करने का फंक्शन ताकि फोन पर तेज़ चले
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const img = new Image()
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        const maxWidth = 700
+        const scale = Math.min(1, maxWidth / img.width)
+        canvas.width = img.width * scale
+        canvas.height = img.height * scale
+        const ctx = canvas.getContext('2d')
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height)
+        setPhoto(canvas.toDataURL('image/jpeg', 0.7))
+      }
+      img.src = event.target?.result as string
+    }
+    reader.readAsDataURL(file)
+  }
+
   const handleSubmitComplaint = (e: React.FormEvent) => {
     e.preventDefault()
     if (!description.trim()) return
@@ -102,6 +129,7 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
       category,
       ward: ward.trim() || 'भिखारीघाट',
       description: description.trim(),
+      photo: photo || undefined,
       status: 'शिकायत दर्ज हो गई है (समीक्षा में)',
       date: new Date().toLocaleDateString('hi-IN'),
     }
@@ -113,6 +141,7 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
     setTrackedResult(newEntry)
     setWard('')
     setDescription('')
+    setPhoto('')
   }
 
   const handleCopyToken = (token: string) => {
@@ -126,7 +155,6 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
     }
   }
 
-  // टोकन नंबर से स्टेटस खोजना
   const handleTrack = (e: React.FormEvent) => {
     e.preventDefault()
     const clean = searchToken.trim().toUpperCase()
@@ -138,7 +166,6 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
     }
   }
 
-  // एडमिन टॉगल (पासवर्ड: 1234)
   const toggleAdmin = () => {
     if (!isAdmin) {
       const pass = prompt(
@@ -153,7 +180,6 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
     }
   }
 
-  // एडमिन द्वारा शिकायत का स्टेटस अपडेट करना
   const handleStatusChange = (token: string, newStatus: string) => {
     const updated = {
       ...complaints,
@@ -177,13 +203,11 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
     }
   }
 
-  // विकास कार्यों में 4 आइटम के बाद More बटन
   const visibleWorks = showAllWorks ? workDone : workDone.slice(0, 4)
 
   return (
     <section id="complaints" className="border-b border-emerald-100 bg-[#F4F7F5] py-10">
       <div className="mx-auto max-w-6xl px-4 space-y-8">
-        {/* मुख्य कार्ड: गुप्त शिकायत दर्ज करें + टोकन से लाइव स्टेटस देखें */}
         <div className="rounded-2xl border border-emerald-200/80 bg-white p-4 sm:p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
@@ -219,15 +243,15 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* बायाँ हिस्सा: नई शिकायत दर्ज करें + तुरंत टोकन पाएँ */}
+            {/* बायाँ हिस्सा: नई शिकायत + फोटो अपलोड + टोकन जनरेटर */}
             <div className="rounded-2xl border border-emerald-100 bg-[#F7FBF8] p-4 sm:p-5">
               <h3 className="font-bold text-base sm:text-lg text-emerald-950 mb-1">
                 {lang === 'hi' ? '1. नई शिकायत दर्ज करें' : '1. Submit a New Complaint'}
               </h3>
               <p className="text-xs text-slate-600 mb-4">
                 {lang === 'hi'
-                  ? 'आपका नाम या मोबाइल नंबर नहीं पूछा जाएगा। सबमिट करते ही आपको एक टोकन नंबर मिलेगा।'
-                  : 'No name or phone required. You will receive an instant tracking token upon submission.'}
+                  ? 'आपका नाम या मोबाइल नंबर नहीं लिया जाएगा। सबमिट करते ही टोकन नंबर मिलेगा।'
+                  : 'No name or phone required. Receive an instant tracking token upon submission.'}
               </p>
 
               <form onSubmit={handleSubmitComplaint} className="space-y-3">
@@ -282,6 +306,46 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
                   />
                 </div>
 
+                {/* फोटो अपलोड बॉक्स (Camera या Gallery से) */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {lang === 'hi' ? 'समस्या की फोटो अपलोड करें (वैकल्पिक)' : 'Upload Issue Photo (Optional)'}
+                  </label>
+
+                  {!photo ? (
+                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-emerald-400 bg-white py-3 px-4 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition">
+                      <Camera className="size-4 text-emerald-700" />
+                      <span>
+                        {lang === 'hi'
+                          ? 'फोटो खींचें या गैलरी से चुनें (Upload Photo)'
+                          : 'Take Photo or Choose from Gallery'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoSelect}
+                        className="hidden"
+                      />
+                    </label>
+                  ) : (
+                    <div className="relative w-fit rounded-xl border border-emerald-300 bg-white p-1.5">
+                      <img
+                        src={photo}
+                        alt="Uploaded Preview"
+                        className="h-28 w-44 rounded-lg object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPhoto('')}
+                        className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-red-600 text-white shadow"
+                        title="Remove Photo"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="submit"
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 px-5 text-sm font-semibold text-white hover:bg-emerald-800 transition shadow-sm"
@@ -291,7 +355,6 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
                 </button>
               </form>
 
-              {/* सबमिट करने के बाद मिलने वाला टोकन टिकट */}
               {generatedToken && (
                 <div className="mt-4 rounded-xl border-2 border-dashed border-emerald-600 bg-emerald-50 p-3.5 text-center">
                   <p className="text-xs font-semibold text-emerald-900">
@@ -328,7 +391,7 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
                 </h3>
                 <p className="text-xs text-slate-600 mb-4">
                   {lang === 'hi'
-                    ? 'अपना टोकन नंबर डालें (उदाहरण के लिए BKG-101 या अपना नया टोकन डालें)'
+                    ? 'अपना टोकन नंबर डालें (उदाहरण: BKG-101 या अपना नया टोकन डालें)'
                     : 'Enter your token number (e.g. BKG-101)'}
                 </p>
 
@@ -349,7 +412,6 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
                   </button>
                 </form>
 
-                {/* ट्रैकिंग रिजल्ट बॉक्स */}
                 {trackedResult && trackedResult !== 'NOT_FOUND' && (
                   <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2">
                     <div className="flex items-center justify-between border-b border-emerald-200/80 pb-2">
@@ -371,6 +433,15 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
                     <p className="text-xs text-slate-700">
                       <strong>विवरण:</strong> {trackedResult.description}
                     </p>
+                    {trackedResult.photo && (
+                      <div className="pt-1">
+                        <img
+                          src={trackedResult.photo}
+                          alt="Complaint Evidence"
+                          className="h-32 w-full max-w-xs rounded-lg border border-emerald-200 object-cover"
+                        />
+                      </div>
+                    )}
                     <p className="text-[11px] text-slate-500">
                       अंतिम अपडेट: {trackedResult.date} • पहचान 100% गुप्त
                     </p>
@@ -386,13 +457,12 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
                 )}
               </div>
 
-              {/* एडमिन मोड ऑन होने पर सभी शिकायतों का स्टेटस बदलने का पैनल */}
               {isAdmin && (
                 <div className="mt-5 border-t border-dashed border-amber-400 pt-4">
                   <h4 className="text-xs font-bold text-amber-900 mb-2.5">
                     🛠️ एडमिन पैनल: सभी शिकायतों का स्टेटस बदलें
                   </h4>
-                  <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                  <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
                     {Object.values(complaints)
                       .reverse()
                       .map((c) => (
@@ -414,6 +484,13 @@ export function ComplaintSection({ workDone = [] }: { workDone?: WorkDoneItem[] 
                             </button>
                           </div>
                           <p className="text-slate-600 line-clamp-2">{c.description}</p>
+                          {c.photo && (
+                            <img
+                              src={c.photo}
+                              alt="Uploaded"
+                              className="h-20 w-32 rounded-md border object-cover"
+                            />
+                          )}
                           <select
                             value={c.status}
                             onChange={(e) => handleStatusChange(c.token, e.target.value)}
